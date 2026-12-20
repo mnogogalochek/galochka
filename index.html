@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
+<meta name="site-version" content="2026-12-20-a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -49,6 +50,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 .panel input{width:12em;background:#222}
 .panel .red{background:#ff3d7f;color:#fff}
 #cv.erase{cursor:crosshair}
+#upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:none;gap:12px;align-items:center;background:#111;color:#fff;padding:10px 12px 10px 16px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100% - 24px)}
+#upd.show{display:flex}
+#upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){input{width:7.5em}#pal{gap:4px}#pal button{width:38px;min-height:38px}}
@@ -76,6 +80,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
   <div id="pos">Выбери цвет и нажми на клетку · колёсико — приблизить</div>
   <div id="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button></div>
   <div id="msg"></div>
+  <div id="upd" role="status"><span>Сайт обновился</span><button id="updb">Обновить</button></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
 </main>
 <span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
@@ -263,7 +268,17 @@ $('asky').onclick=async()=>{
 };
 addEventListener('keydown',e=>{if(e.key==='Escape'&&erase)setErase(false)});
 // «Обновить»: свежая версия сайта мимо кэша; галочки в базе, ключ админа в браузере — всё остаётся
-$('rf').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
+const fresh=()=>location.replace(location.pathname+'?v='+Date.now());
+$('rf').onclick=fresh;$('updb').onclick=fresh;
+// раз в минуту проверяем, не вышла ли новая версия сайта (галочки при обновлении не пропадают)
+const MYVER=document.querySelector('meta[name=site-version]').content;
+async function checkVer(){
+  if(location.protocol==='file:')return;
+  try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/name="site-version" content="([^"]+)"/);
+    if(m&&m[1]!==MYVER)$('upd').classList.add('show')}catch(e){}
+}
+setInterval(checkVer,60000);
 
 function clickAt(x,y){
   const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
