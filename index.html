@@ -42,8 +42,8 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);transform:scale(1.08)}
 #msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.show{opacity:1}
-#er{display:none}#er.on{background:#ff3d7f;color:#fff}
-.admin #er{display:inline-block}
+#er,#rf{display:none}#er.on{background:#ff3d7f;color:#fff}
+.admin #er,.admin #rf{display:inline-block}
 .panel{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;color:#fff;padding:14px;border-radius:12px;display:none;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:calc(100% - 24px);z-index:2}
 .panel.show{display:flex}
 .panel input{width:12em;background:#222}
@@ -64,6 +64,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
   <div class="ctl">
     <button id="all" class="hot">Показать все</button>
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
+    <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
     <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
     <span id="st"><b></b><span id="stt">Подключаюсь к общему полю…</span></span>
     <span id="on" class="soft"></span>
@@ -261,6 +262,8 @@ $('asky').onclick=async()=>{
   say('Стёрто галочек: '+fmt(data|0));
 };
 addEventListener('keydown',e=>{if(e.key==='Escape'&&erase)setErase(false)});
+// «Обновить»: свежая версия сайта мимо кэша; галочки в базе, ключ админа в браузере — всё остаётся
+$('rf').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 
 function clickAt(x,y){
   const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
