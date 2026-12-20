@@ -63,7 +63,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 </header>
 <main>
   <canvas id="cv" aria-label="Поле из миллиона галочек. Нажмите на квадрат, чтобы поставить или убрать галочку."></canvas>
-  <div id="pos">Выбери цвет и нажми на клетку</div>
+  <div id="pos">Выбери цвет и нажми на клетку · колёсико — приблизить</div>
   <div id="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button></div>
   <div id="msg"></div>
 </main>
@@ -193,8 +193,9 @@ cv.addEventListener('pointerup',up);
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null;cv.classList.remove('grab')});
 cv.addEventListener('wheel',e=>{
   e.preventDefault();const p=local(e);
-  if(e.ctrlKey||e.metaKey)zoomAt(p.x,p.y,s*Math.exp(-e.deltaY*.01));
-  else{cx+=e.deltaX/s;cy+=e.deltaY/s;clamp();req()}
+  // колёсико приближает и отдаляет к курсору; строки (deltaMode 1) и страницы переводим в пиксели
+  const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
+  zoomAt(p.x,p.y,s*Math.exp(-Math.max(-100,Math.min(100,d))*.004));
 },{passive:false});
 $('zi').onclick=()=>zoomAt(vw/2,vh/2,s*1.8);
 $('zo').onclick=()=>zoomAt(vw/2,vh/2,s/1.8);
