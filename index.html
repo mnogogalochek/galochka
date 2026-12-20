@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Миллион галочек</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2340ff,#0c1340);--deep:light-dark(#1630d6,#080d2e);--ink:#fff;--box:light-dark(#fff,#2a3680);--edge:light-dark(#0b1a99,#3a4795);--on:#ffd60a;--hl:#ff3d7f;--soft:light-dark(#d3daff,#9aa6e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:14px clamp(16px,3vw,32px) 12px;display:grid;gap:10px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
+h1{font:800 clamp(24px,4.6vw,46px)/1.05 Unbounded,sans-serif;margin:0}
+.num{font:600 clamp(20px,3.6vw,36px)/1.05 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.num small{font:600 15px Manrope,sans-serif;color:var(--soft);margin-inline-start:6px}
+.bar{height:8px;background:var(--deep);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--on);transition:width .2s}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,button{font:600 16px Manrope,sans-serif;min-height:44px;border-radius:10px;border:2px solid transparent;padding:0 14px;background:var(--deep);color:var(--ink)}
+input{width:10em}
+button{cursor:pointer;min-width:44px}
+button.hot{background:var(--on);color:#111}
+input:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+form{display:flex;gap:8px}
+#st{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
+#st b{width:10px;height:10px;border-radius:50%;background:#999;flex:none}
+#st.live b{background:#3dff8a}#st.off b{background:var(--hl)}
+main{flex:1;position:relative;border-top:2px solid var(--edge)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;background:var(--deep)}
+#cv.grab{cursor:grabbing}
+#pos{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;font-variant-numeric:tabular-nums}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{background:rgba(0,0,0,.55);font-size:20px;padding:0}
+.soft{font-size:14px;color:var(--soft)}
+#msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#msg.show{opacity:1}
+.probe{position:absolute;visibility:hidden}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){input{width:7.5em}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Миллион галочек</h1>
+    <div class="num"><span id="cnt">0</span><small>из 1 000 000</small></div>
+  </div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="ctl">
+    <button id="all" class="hot">Показать все</button>
+    <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
+    <span id="st"><b></b><span id="stt">Подключаюсь к общему полю…</span></span>
+    <span id="on" class="soft"></span>
+  </div>
+</header>
+<main>
+  <canvas id="cv" aria-label="Поле из миллиона галочек. Нажмите на квадрат, чтобы поставить или убрать галочку."></canvas>
+  <div id="pos">Нажмите на галочку, чтобы снять или поставить её</div>
+  <div id="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button></div>
+  <div id="msg"></div>
+</main>
+<span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=1000,N=W*W,BOX=8;            // при клетке от 8px видны квадраты, меньше — точки
+const words=new Uint32Array(N/32);   // 1 бит на галочку
+const get=i=>(words[i>>>5]>>>(i&31))&1;
+const fmt=n=>n.toLocaleString('ru-RU');
+const cv=$('cv'),ctx=cv.getContext('2d');
+const off=document.createElement('canvas');off.width=off.height=W;
+const octx=off.getContext('2d');const img=octx.createImageData(W,W);const px32=new Uint32Array(img.data.buffer);
+let offDirty=true,count=0,col={},pxOn=0,pxOff=0;
+let s=1,cx=0,cy=0,vw=0,vh=0,dpr=1,ready=false,hl=-1,raf=0;
+
+// ---------- цвета из CSS ----------
+function rgb(id){return getComputedStyle($(id)).color}
+function pack(c){const m=c.match(/\d+(\.\d+)?/g).map(Number);return (255<<24|m[2]<<16|m[1]<<8|m[0])>>>0}
+function colors(){col={deep:rgb('p-deep'),box:rgb('p-box'),on:rgb('p-on'),edge:rgb('p-edge'),hl:rgb('p-hl')};pxOn=pack(col.on);pxOff=pack(col.box);offDirty=true;req()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colors);
+new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// ---------- счёт ----------
+function pop(x){x-=(x>>>1)&0x55555555;x=(x&0x33333333)+((x>>>2)&0x33333333);return (((x+(x>>>4))&0x0F0F0F0F)*0x01010101)>>>24}
+function recount(){let c=0;for(let i=0;i<words.length;i++)c+=pop(words[i]);count=c;stats()}
+function stats(){$('cnt').textContent=fmt(count);$('pb').style.width=(count/N*100)+'%'}
+
+// ---------- камера ----------
+const fitS=()=>Math.min(vw,vh)/W*0.97;
+function clamp(){
+  s=Math.max(fitS(),Math.min(56,s));
+  const w=vw/s,h=vh/s,m=4;
+  cx=w>=W?-(w-W)/2:Math.max(-m,Math.min(W-w+m,cx));
+  cy=h>=W?-(h-W)/2:Math.max(-m,Math.min(W-h+m,cy));
+}
+function fit(){s=fitS();clamp();req()}
+function zoomAt(x,y,ns){const wx=cx+x/s,wy=cy+y/s;s=ns;clamp();cx=wx-x/s;cy=wy-y/s;clamp();req()}
+function resize(){
+  dpr=devicePixelRatio||1;vw=cv.clientWidth;vh=cv.clientHeight;
+  cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+  if(!ready&&vw){ready=true;s=fitS()}
+  clamp();draw();
+}
+new ResizeObserver(resize).observe(cv);
+
+// ---------- рисование ----------
+function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function rebuildOff(){
+  for(let w=0;w<words.length;w++){const v=words[w],b=w<<5;
+    if(v===0){px32.fill(pxOff,b,b+32);continue}
+    for(let k=0;k<32;k++)px32[b+k]=(v>>>k)&1?pxOn:pxOff}
+  octx.putImageData(img,0,0);offDirty=false;
+}
+function draw(){
+  if(!vw)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=col.deep;ctx.fillRect(0,0,vw,vh);
+  if(s<BOX){
+    if(offDirty)rebuildOff();
+    ctx.imageSmoothingEnabled=s<1.5;
+    ctx.drawImage(off,-cx*s,-cy*s,W*s,W*s);
+    return;
+  }
+  const c0=Math.max(0,Math.floor(cx)),c1=Math.min(W,Math.ceil(cx+vw/s)),r0=Math.max(0,Math.floor(cy)),r1=Math.min(W,Math.ceil(cy+vh/s));
+  const pad=Math.max(1,s*.1),sz=s-2*pad,rr=s>=16?sz*.22:0;
+  const rect=(x,y)=>rr?ctx.roundRect(x,y,sz,sz,rr):ctx.rect(x,y,sz,sz);
+  for(const on of[0,1]){
+    ctx.beginPath();
+    for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++)if(get(r*W+c)===on)rect((c-cx)*s+pad,y)}
+    ctx.fillStyle=on?col.on:col.box;ctx.fill();
+  }
+  if(s>=14){
+    ctx.beginPath();
+    for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++)if(get(r*W+c)){
+      const x=(c-cx)*s+pad,y=(r-cy)*s+pad;
+      ctx.moveTo(x+sz*.2,y+sz*.53);ctx.lineTo(x+sz*.42,y+sz*.74);ctx.lineTo(x+sz*.8,y+sz*.28);
+    }
+    ctx.strokeStyle='#111';ctx.lineWidth=Math.max(1.5,sz*.13);ctx.lineCap=ctx.lineJoin='round';ctx.stroke();
+  }
+  if(hl>=0){const r=Math.floor(hl/W),c=hl%W;ctx.strokeStyle=col.hl;ctx.lineWidth=3;ctx.strokeRect((c-cx)*s+1,(r-cy)*s+1,s-2,s-2)}
+}
+
+// ---------- сообщения ----------
+let msgT;function say(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('show'),2600)}
+function status(cls,t){$('st').className=cls;$('stt').textContent=t}
+
+// ---------- клики, перетаскивание, щипок ----------
+const ptrs=new Map();let drag=null,pinch=null;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function local(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);const p=local(e);ptrs.set(e.pointerId,p);
+  if(ptrs.size===1)drag={...p,cx,cy,moved:false};
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    pinch={d:dist(a,b),s,wx:cx+mx/s,wy:cy+my/s};drag=null}
+});
+cv.addEventListener('pointermove',e=>{
+  const p=local(e);
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,p);
+  if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    s=pinch.s*dist(a,b)/pinch.d;clamp();cx=pinch.wx-mx/s;cy=pinch.wy-my/s;clamp();req();return}
+  if(drag){const dx=p.x-drag.x,dy=p.y-drag.y;
+    if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>6){drag.moved=true;cv.classList.add('grab')}
+    if(drag.moved){cx=drag.cx-dx/s;cy=drag.cy-dy/s;clamp();req()}}
+  const c=Math.floor(cx+p.x/s),r=Math.floor(cy+p.y/s);
+  $('pos').textContent=c>=0&&c<W&&r>=0&&r<W?'№ '+fmt(r*W+c+1)+(s<BOX?' · нажми, чтобы приблизить':''):'';
+});
+function up(e){
+  const p=local(e);
+  if(drag&&!drag.moved&&ptrs.size===1)clickAt(p.x,p.y);
+  ptrs.delete(e.pointerId);cv.classList.remove('grab');
+  if(ptrs.size<2)pinch=null;
+  drag=ptrs.size===1?{...[...ptrs.values()][0],cx,cy,moved:true}:null;
+}
+cv.addEventListener('pointerup',up);
+cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null;cv.classList.remove('grab')});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();const p=local(e);
+  if(e.ctrlKey||e.metaKey)zoomAt(p.x,p.y,s*Math.exp(-e.deltaY*.01));
+  else{cx+=e.deltaX/s;cy+=e.deltaY/s;clamp();req()}
+},{passive:false});
+$('zi').onclick=()=>zoomAt(vw/2,vh/2,s*1.8);
+$('zo').onclick=()=>zoomAt(vw/2,vh/2,s/1.8);
+$('all').onclick=()=>{hl=-1;fit()};
+$('jump').addEventListener('submit',e=>{
+  e.preventDefault();const n=Math.round(+$('jn').value);if(!(n>=1&&n<=N))return say('Номер от 1 до 1 000 000');
+  hl=n-1;s=28;clamp();cx=hl%W+.5-vw/2/s;cy=Math.floor(hl/W)+.5-vh/2/s;clamp();req();
+});
+
+function clickAt(x,y){
+  const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
+  if(c<0||c>=W||r<0||r>=W)return;
+  if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
+  toggle(r*W+c);
+}
+
+// ---------- общее поле (Supabase) ----------
+// ВСТАВЬ СЮДА СВОИ ДАННЫЕ ИЗ SUPABASE (Project Settings → API)
+const SUPABASE_URL="https://vchdhlhorwjurtrrvagr.supabase.co";
+const SUPABASE_KEY="sb_publishable_iyUfkmw_VkdouavHr85T7Q_2s8qYe3-";
+// Таблица words: id = номер числа (0..31249), v = 32 галочки этого числа.
+let sb=null;const pendW=new Map();
+function toggle(i){
+  const w=i>>>5,mask=1<<(i&31);
+  words[w]^=mask;count+=get(i)?1:-1;stats();offDirty=true;req();
+  if(!sb)return;
+  pendW.set(w,(pendW.get(w)||0)+1);
+  sb.rpc('toggle',{word_id:w,mask}).then(({data,error})=>{
+    const n=pendW.get(w)-1;n?pendW.set(w,n):pendW.delete(w);
+    if(error){words[w]^=mask;say('Не удалось сохранить, попробуй ещё раз')}
+    else if(!n&&typeof data==='number')words[w]=data>>>0;
+    changed();
+  });
+}
+let applyT=0;function changed(){if(!applyT)applyT=requestAnimationFrame(()=>{applyT=0;recount();offDirty=true;draw()})}
+function put(r){if(r&&r.id>=0&&r.id<words.length&&!pendW.get(r.id))words[r.id]=r.v>>>0}
+async function loadAll(){
+  for(let from=0;;from+=1000){
+    const {data,error}=await sb.from('words').select('id,v').order('id').range(from,from+999);
+    if(error)throw error;data.forEach(put);if(data.length<1000)break;
+  }
+  changed();
+}
+async function connect(){
+  if(SUPABASE_URL==='ВСТАВЬ_СЮДА'){status('off','База не подключена — галочки видишь только ты (см. инструкцию)');return}
+  if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const ch=sb.channel('checkboxes');
+  ch.on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{put(p.new);changed()})
+    .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
+    .subscribe(async st=>{
+      if(st==='SUBSCRIBED'){
+        try{await loadAll();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
+        ch.track({at:Date.now()});
+      }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
+    });
+}
+
+colors();resize();stats();connect();
+}
+</script>
+</body>
+</html>
