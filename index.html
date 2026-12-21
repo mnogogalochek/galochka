@@ -45,8 +45,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);transform:scale(1.08)}
 #msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.show{opacity:1}
-#er,#rf,#wt,#wts,#pk,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
-.admin #er,.admin #rf,.admin #wt,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
+#er,#rf,#wt,#wts,#pk,#sr,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
+#sr.on{background:#00e5ff;color:#111}@media(pointer:coarse){.admin #sr{display:none}}
+.admin #er,.admin #rf,.admin #wt,.admin #sr,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
 #top,#bkp,#mep{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
 /* окна-колонки никогда не переносят кнопки вбок: длинный список прокручивается внутри */
 #top,#bkp,#mep,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
@@ -156,6 +157,7 @@ body.mini header{padding-block:8px}
     <button id="bk" class="adm" title="Резервные копии поля">Копии</button>
     <button id="lo" class="adm" title="Забыть ключ админа в этом браузере">Выйти из админа</button>
     <button id="wt" class="on" title="Показывать, где ставят и стирают">Наблюдение: вкл</button>
+    <button id="sr" title="Подсветить галочки, на которые можно нажать правой кнопкой и узнать автора (только компьютер)">Поиск: выкл</button>
     <span id="wts" class="soft"></span>
     <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
     <span id="st"><b></b><span id="stt">Подключаюсь к общему полю…</span></span>
@@ -294,6 +296,15 @@ function draw(){
   }
   if(flashR){const[r0,c0,r1,c1]=flashR;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='#ffd60a';ctx.lineWidth=4;ctx.setLineDash([10,6]);
     ctx.strokeRect((c0-cx)*s-3,(r0-cy)*s-3,(c1-c0+1)*s+6,(r1-r0+1)*s+6);ctx.setLineDash([])}
+  if(pass&&search&&fine.matches&&s>=3){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const c0=Math.max(0,Math.floor(cx)),c1=Math.min(W,Math.ceil(cx+vw/s)),r0=Math.max(0,Math.floor(cy)),r1=Math.min(W,Math.ceil(cy+vh/s));
+    const ph=(Date.now()%1600)/1600,a=.55+.35*Math.sin(ph*Math.PI*2),lw=Math.max(1.5,Math.min(3,s*.18));
+    ctx.lineWidth=lw;ctx.strokeStyle=`rgba(0,229,255,${a})`;ctx.fillStyle='rgba(0,229,255,.22)';
+    ctx.beginPath();
+    for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++)if(get(r*W+c))ctx.rect((c-cx)*s+lw/2,(r-cy)*s+lw/2,s-lw,s-lw);
+    ctx.fill();ctx.stroke();
+  }
   if(pass&&watch&&acts.length){
     const now=Date.now();ctx.setTransform(dpr,0,0,dpr,0,0);
     const R=Math.max(9,s*.75);
@@ -365,6 +376,7 @@ $('jump').addEventListener('submit',e=>{
 });
 
 // ---------- ластик владельца ----------
+let search=false;const fine=matchMedia('(pointer:fine)');
 let mode='',asking=false,selA=null,selR=null,pass='',flashR=null,flashT=0;
 try{pass=localStorage.getItem('galochka-key')||''}catch(e){}
 const cell=p=>[Math.max(0,Math.min(W-1,Math.floor(cy+p.y/s))),Math.max(0,Math.min(W-1,Math.floor(cx+p.x/s)))];
@@ -589,6 +601,8 @@ function watchTick(){
   if(acts.length&&watch)req();
 }
 setInterval(watchTick,500);
+$('sr').onclick=()=>{search=!search;$('sr').classList.toggle('on',search);$('sr').textContent='Поиск: '+(search?'вкл':'выкл');if(search)say('Подсвечены галочки: правый клик — кто поставил');req()};
+setInterval(()=>{if(pass&&search&&fine.matches)req()},120);
 $('wt').onclick=()=>{watch=!watch;$('wt').classList.toggle('on',watch);$('wt').textContent='Наблюдение: '+(watch?'вкл':'выкл');req()};
 function putC(r){if(r&&r.id>=0&&r.id<cols.length&&!pendC.get(r.id))cols[r.id]=r.v>>>0}
 async function loadTable(t,fn){
@@ -663,7 +677,6 @@ $('chf').addEventListener('submit',async e=>{e.preventDefault();const v=$('chi')
 setInterval(()=>{if(sb)chatOpen?showChat():checkMail()},45000);   // запасная проверка, если «звонок» не дошёл
 // ---------- кто поставил галочку (правый клик) и личные сообщения ----------
 let dmWith=null,dmOpen=false,whoInfo=null;
-const fine=matchMedia('(pointer:fine)');
 cv.addEventListener('contextmenu',async e=>{
   e.preventDefault();if(!fine.matches||!sb)return;
   const p=local(e),c=Math.floor(cx+p.x/s),r=Math.floor(cy+p.y/s);if(c<0||c>=W||r<0||r>=W)return;
