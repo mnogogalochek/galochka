@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-g">
+<meta name="site-version" content="2026-12-21-h">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,12 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #msg.show{opacity:1}
 #er,#rf,#wt,#wts,#pk,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
 .admin #er,.admin #rf,.admin #wt,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
-#top,#bkp{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#top,#bkp,#mep{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#mep h2{margin:4px 0 0;font:700 18px Unbounded,sans-serif}
+#nkf input{flex:1;background:#222}
+#rec{display:grid;gap:6px}#rec .item b{font-size:18px}
+#rec .mine{outline:2px solid var(--on)}
+#me{background:#ffd60a22}
 #bkp h2{margin:0;font:700 18px Unbounded,sans-serif}
 #bkl{display:grid;gap:6px;max-height:50vh;overflow:auto}
 #bkp .go{background:var(--on);color:#111}
@@ -99,6 +104,7 @@ body.mini header{padding-block:8px}
   <div class="ctl">
     <button id="all" class="hot">Показать все</button>
     <button id="tp">Топ-3</button>
+    <button id="me" title="Мои галочки и ник">Я: 0</button>
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
     <button id="pk" title="Выделить рисунок и поставить его в Топ-3">Выбрать в топ</button>
     <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
@@ -120,6 +126,9 @@ body.mini header{padding-block:8px}
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
   <div class="panel" id="bkp" role="dialog" aria-label="Резервные копии"><h2>Копии поля</h2><p class="soft" style="margin:0">Сохраняются сами каждый час, хранятся 48 последних.</p><button id="bknow" class="go">Сохранить сейчас</button><div id="bkl"></div><button id="bkx">Закрыть</button></div>
+  <div class="panel" id="mep" role="dialog" aria-label="Мои галочки"><h2>Мои галочки</h2>
+    <form id="nkf"><input id="nk" maxlength="16" placeholder="Твой ник" aria-label="Ник" autocomplete="nickname"><button>Сохранить</button></form>
+    <div id="mys" class="soft"></div><h2>Рекорд дня</h2><div id="rec"></div><button id="mex">Закрыть</button></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
 </main>
 <span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
@@ -430,7 +439,8 @@ function toggle(i){
   stats();offDirty=true;req();
   if(!sb)return;
   inc(pendW,w);inc(pendC,k);
-  sb.rpc('tap',pass?{cell:i,color:sel,pass}:{cell:i,color:sel}).then(({data,error})=>{
+  const args={cell:i,color:sel,pid:PID};if(pass)args.pass=pass;
+  sb.rpc('tap',args).then(({data,error})=>{
     const nw=dec(pendW,w),nc=dec(pendC,k);
     if(error){
       if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);
@@ -439,10 +449,34 @@ function toggle(i){
     }else if(data){
       if(!nw&&typeof data.w==='number')words[w]=data.w>>>0;
       if(!nc&&typeof data.c==='number')cols[k]=data.c>>>0;
+      if(data.me)setMe(data.me);
     }
     changed();
   });
 }
+// ---------- ник, мои галочки, рекорд дня ----------
+let PID='';try{PID=localStorage.getItem('galochka-pid')||''}catch(e){}
+if(!/^[0-9a-f-]{36}$/.test(PID)){PID=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));try{localStorage.setItem('galochka-pid',PID)}catch(e){}}
+let me={nick:'',today:0,total:0};
+function setMe(x){me={...me,...x};$('me').textContent=(me.nick?me.nick:'Я')+': '+fmt(me.today|0);
+  $('mys').textContent=`Сегодня поставил: ${fmt(me.today|0)} · всего: ${fmt(me.total|0)}`}
+async function loadMe(){if(!sb)return;const {data}=await sb.rpc('my_stats',{pid:PID});if(data)setMe(data)}
+async function openMe(){
+  $('mep').classList.add('show');$('nk').value=me.nick||'';setMe({});
+  const R=$('rec');R.textContent='Загружаю…';
+  const {data,error}=await sb.rpc('top_today',{lim:5});
+  if(error){R.textContent=/top_today/.test(error.message||'')?'Сначала запусти SQL для ников в Supabase':'Не удалось загрузить';return}
+  R.textContent='';if(!data||!data.length){R.textContent='Сегодня ещё никто не поставил галочку с ником — будь первым!';return}
+  data.forEach((x,j)=>{const it=document.createElement('div');it.className='item'+(me.nick&&x.nick===me.nick?' mine':'');
+    const b=document.createElement('b');b.textContent=j+1;const sp=document.createElement('span');sp.textContent=x.nick;
+    const n=document.createElement('span');n.textContent=fmt(x.today);n.style.flex='none';it.append(b,sp,n);R.append(it)});
+}
+$('me').onclick=()=>$('mep').classList.contains('show')?$('mep').classList.remove('show'):openMe();
+$('mex').onclick=()=>$('mep').classList.remove('show');
+$('nkf').addEventListener('submit',async e=>{e.preventDefault();const v=$('nk').value.trim();
+  const {data,error}=await sb.rpc('set_nick',{pid:PID,nick:v});
+  if(error){const m=error.message||'';say(/length/.test(m)?'Ник — от 2 до 16 символов':/bad nick/.test(m)?'Такой ник нельзя':/set_nick/.test(m)?'Сначала запусти SQL для ников в Supabase':'Не получилось сохранить');return}
+  setMe({nick:data});say('Ник сохранён: '+data);openMe()});
 let applyT=0;function changed(){if(!applyT)applyT=requestAnimationFrame(()=>{applyT=0;recount();offDirty=true;draw()})}
 function put(r){if(r&&r.id>=0&&r.id<words.length&&!pendW.get(r.id))words[r.id]=r.v>>>0}
 // ---------- наблюдение админа: где ставят (зелёным) и где стирают (красным) ----------
@@ -483,7 +517,7 @@ async function connect(){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        ch.track({at:Date.now()});
+        ch.track({at:Date.now()});loadMe();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
