@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-o">
+<meta name="site-version" content="2026-12-21-p">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,19 +105,25 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #hd{flex:none;width:44px;padding:0;font-size:16px}
 body.mini .top,body.mini .bar,body.mini .ctl{display:none}
 body.mini header{padding-block:8px}
+#admt{display:none!important}
 @media(max-width:600px){
-  header{padding:8px 10px;gap:6px}
+  .admin #admt{display:inline-block!important}
+  body:not(.admopen) :is(#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
-  h1{font-size:20px}
-  .by{font-size:11px;padding:4px 8px;margin-inline-start:4px}
-  .num{font-size:17px}.num small{font-size:12px;margin-inline-start:4px}
-  .bar{height:5px}
-  .ctl{gap:6px}
-  input,button{min-height:38px;font-size:14px;padding:0 10px;border-radius:9px}
-  input{width:6.5em}
-  form{gap:6px}
-  #stt{display:none}#st{font-size:12px}
-  .soft{font-size:12px}
+  .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
+  h1{font-size:18px}
+  .by{font-size:10px;padding:3px 7px;margin-inline-start:3px}
+  .num{font-size:15px;white-space:nowrap}.num small{display:none}
+  .bar{display:none}
+  .mail{min-height:26px;font-size:12px;padding:0 9px;gap:4px}.mail svg{width:13px;height:13px}
+  .ctl{gap:5px}
+  input,button{min-height:34px;font-size:13px;padding:0 9px;border-radius:8px}
+  input{width:5.8em}
+  form{gap:5px}
+  .gold{font-size:12px}
+  #stt{display:none}#st{font-size:11px;gap:5px}
+  .soft{font-size:11px}
   #pal{gap:3px;flex-wrap:nowrap;flex:1;min-width:0}
   #pal button{--d:min(28px,calc((100vw - 100px) / 11));width:var(--d);height:var(--d);min-width:0;min-height:0;border-width:2px;flex:none}
   #pos{max-width:calc(100% - 76px);font-size:12px}
@@ -128,13 +134,14 @@ body.mini header{padding-block:8px}
 <body>
 <header>
   <div class="top">
-    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail desk" title="Личные сообщения"><span>Сообщения</span><i></i></button><button id="dma" class="mail adm" title="Проверить личные сообщения">Личка (проверка)</button></div>
+    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail" title="Личные сообщения"><span>Сообщения</span><i></i></button><button id="dma" class="mail adm" title="Проверить личные сообщения">Личка (проверка)</button></div>
     <h1>Миллион галочек <span class="by">by ilia</span></h1></div>
     <div class="num"><span id="cnt">0</span><small>из 1 000 000</small></div>
   </div>
   <div class="bar"><i id="pb"></i></div>
   <div class="ctl">
     <button id="all" class="hot">Показать все</button>
+    <button id="admt" class="adm" title="Показать кнопки админа">Админ ▾</button>
     <button id="tp">Топ-3</button>
     <button id="me" title="Мои галочки и ник">Я: 0</button>
     <span id="gld" class="gold"></span>
@@ -444,6 +451,7 @@ $('topx').onclick=()=>$('top').classList.remove('show');
 // «Обновить»: свежая версия сайта мимо кэша; галочки в базе, ключ админа в браузере — всё остаётся
 const fresh=()=>location.replace(location.pathname+'?v='+Date.now());
 $('rf').onclick=fresh;$('updb').onclick=fresh;
+$('admt').onclick=()=>{const o=document.body.classList.toggle('admopen');$('admt').textContent=o?'Админ ▴':'Админ ▾'};
 $('lo').onclick=()=>{try{localStorage.removeItem('galochka-key')}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 // ---------- резервные копии (только админ) ----------
 async function openBk(){
@@ -672,13 +680,13 @@ function dmBubbles(list){const L=$('dml');L.textContent='';
   for(const m of list.slice().reverse()){const d=document.createElement('div');d.className='bub '+(m.mine?'me':'adm');d.textContent=m.body;
     const t=document.createElement('small');t.textContent=ago(m.at);d.append(t);L.append(d)}
   L.scrollTop=L.scrollHeight}
-async function checkDm(){if(!sb||!fine.matches)return[];const {data}=await sb.rpc('dm_threads',{pid:PID});
+async function checkDm(){if(!sb)return[];const {data}=await sb.rpc('dm_threads',{pid:PID});
   const n=(data||[]).reduce((a,x)=>a+(x.unread|0),0);$('dmb').classList.toggle('new',n>0);$('dmb').firstChild.textContent=n?`Сообщения (${n})`:'Сообщения';return data||[]}
 async function showDm(){
   $('dmp').classList.add('show');dmOpen=true;$('dmback').style.display=dmWith?'':'none';
   $('dmf').style.display=dmWith?'flex':'none';$('dmblk').style.display=dmWith?'':'none';
   if(!dmWith){$('dmt').textContent='Сообщения';const L=$('dml');L.textContent='Загружаю…';const list=await checkDm();L.textContent='';
-    if(!list.length){L.textContent='Пока пусто. Нажми правой кнопкой на чью-нибудь галочку, чтобы написать её автору.';return}
+    if(!list.length){L.textContent=fine.matches?'Пока пусто. Нажми правой кнопкой на чью-нибудь галочку, чтобы написать её автору.':'Пока пусто. Когда тебе напишут, переписка появится здесь — и ты сможешь ответить.';return}
     for(const x of list){const it=document.createElement('div');it.className='item thr';
       if(x.unread)it.append(Object.assign(document.createElement('i'),{className:'dot'}));
       const sp=document.createElement('span');sp.textContent=x.nick+': '+(x.last_mine?'ты: ':'')+x.last_body.slice(0,60);
@@ -702,7 +710,7 @@ $('dmblk').onclick=async()=>{if(!dmWith)return;const b=$('dmblk');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно заблокировать?';return}
   b.dataset.sure='';b.textContent='Заблокировать';await sb.rpc('dm_block',{pid:PID,other_pub:dmWith.pub});say('Заблокирован — больше не сможет тебе писать');dmWith=null;showDm()};
 function onDm(){if(dmOpen)showDm();else checkDm()}
-setInterval(()=>{if(sb&&fine.matches)dmOpen?showDm():checkDm()},45000);
+setInterval(()=>{if(sb)dmOpen?showDm():checkDm()},45000);
 // админ: проверка лички
 $('dma').onclick=async()=>{dmWith=null;$('dmp').classList.add('show');dmOpen=true;$('dmt').textContent='Личка (последние 200)';
   $('dmback').style.display='none';$('dmf').style.display='none';$('dmblk').style.display='none';const L=$('dml');L.textContent='Загружаю…';
