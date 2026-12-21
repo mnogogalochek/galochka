@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-l">
+<meta name="site-version" content="2026-12-21-m">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,6 +132,7 @@ body.mini header{padding-block:8px}
     <button id="pk" title="Выделить рисунок и поставить его в Топ-3">Выбрать в топ</button>
     <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
     <button id="bk" class="adm" title="Резервные копии поля">Копии</button>
+    <button id="lo" class="adm" title="Забыть ключ админа в этом браузере">Выйти из админа</button>
     <button id="wt" class="on" title="Показывать, где ставят и стирают">Наблюдение: вкл</button>
     <span id="wts" class="soft"></span>
     <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
@@ -339,6 +340,7 @@ const cell=p=>[Math.max(0,Math.min(W-1,Math.floor(cy+p.y/s))),Math.max(0,Math.mi
 const rect=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
 // ссылка владельца: …/#admin-СЕКРЕТ. Секрет запоминается в этом браузере и убирается из адресной строки.
 function showAdmin(){
+  if(location.hash==='#logout'){pass='';try{localStorage.removeItem('galochka-key')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
   const m=location.hash.match(/^#admin-([a-z0-9]{8,64})$/);
   if(m){pass=m[1];try{localStorage.setItem('galochka-key',pass)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
   document.body.classList.toggle('admin',!!pass)}
@@ -422,6 +424,7 @@ $('topx').onclick=()=>$('top').classList.remove('show');
 // «Обновить»: свежая версия сайта мимо кэша; галочки в базе, ключ админа в браузере — всё остаётся
 const fresh=()=>location.replace(location.pathname+'?v='+Date.now());
 $('rf').onclick=fresh;$('updb').onclick=fresh;
+$('lo').onclick=()=>{try{localStorage.removeItem('galochka-key')}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 // ---------- резервные копии (только админ) ----------
 async function openBk(){
   $('bkp').classList.add('show');const L=$('bkl');L.textContent='Загружаю…';
