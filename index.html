@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-b">
+<meta name="site-version" content="2026-12-21-c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +63,27 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){input{width:7.5em}#pal{gap:4px}#pal button{width:38px;min-height:38px}}
+.prow{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#hd{flex:none;width:44px;padding:0;font-size:16px}
+body.mini .top,body.mini .bar,body.mini .ctl{display:none}
+body.mini header{padding-block:8px}
+@media(max-width:600px){
+  header{padding:8px 10px;gap:6px}
+  .top{gap:2px 10px;align-items:center}
+  h1{font-size:20px}
+  .by{font-size:11px;padding:4px 8px;margin-inline-start:4px}
+  .num{font-size:17px}.num small{font-size:12px;margin-inline-start:4px}
+  .bar{height:5px}
+  .ctl{gap:6px}
+  input,button{min-height:38px;font-size:14px;padding:0 10px;border-radius:9px}
+  input{width:6.5em}
+  form{gap:6px}
+  #stt{display:none}#st{font-size:12px}
+  .soft{font-size:12px}
+  #pal{gap:5px;flex-wrap:nowrap}#pal button{width:32px;height:32px;min-width:0;min-height:0;border-width:2px;flex:none}
+  #pos{max-width:calc(100% - 76px);font-size:12px}
+  #hd{width:38px}
+}
 </style>
 </head>
 <body>
@@ -85,7 +105,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
     <span id="st"><b></b><span id="stt">Подключаюсь к общему полю…</span></span>
     <span id="on" class="soft"></span>
   </div>
-  <div id="pal" role="group" aria-label="Цвет галочки"></div>
+  <div class="prow"><div id="pal" role="group" aria-label="Цвет галочки"></div><button id="hd" aria-label="Свернуть шапку" title="Свернуть шапку">▲</button></div>
 </header>
 <main>
   <canvas id="cv" aria-label="Поле из миллиона галочек. Нажмите на квадрат, чтобы поставить или убрать галочку."></canvas>
@@ -437,6 +457,12 @@ async function connect(){
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
+// ---------- свернуть / развернуть шапку ----------
+function setMini(on){document.body.classList.toggle('mini',on);$('hd').textContent=on?'▼':'▲';
+  $('hd').setAttribute('aria-label',on?'Развернуть шапку':'Свернуть шапку');$('hd').title=on?'Развернуть шапку':'Свернуть шапку';
+  try{localStorage.setItem('galochka-mini',on?'1':'')}catch(e){}}
+$('hd').onclick=()=>setMini(!document.body.classList.contains('mini'));
+try{if(localStorage.getItem('galochka-mini'))setMini(true)}catch(e){}
 // ---------- палитра ----------
 function palette(){
   $('pal').innerHTML=PAL.map(([n,h],k)=>`<button style="--c:${h}" data-k="${k}" aria-label="${n}" title="${n}" aria-pressed="${k===sel}"></button>`).join('');
