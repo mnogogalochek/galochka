@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-e">
+<meta name="site-version" content="2026-12-21-f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +83,7 @@ body.mini header{padding-block:8px}
   form{gap:6px}
   #stt{display:none}#st{font-size:12px}
   .soft{font-size:12px}
-  #pal{gap:4px;flex-wrap:nowrap}#pal button{width:30px;height:30px;min-width:0;min-height:0;border-width:2px;flex:none}
+  #pal{gap:3px;flex-wrap:nowrap}#pal button{width:28px;height:28px;min-width:0;min-height:0;border-width:2px;flex:none}
   #pos{max-width:calc(100% - 76px);font-size:12px}
   #hd{width:38px}
 }
@@ -132,7 +132,7 @@ const words=new Uint32Array(N/32);   // 1 бит на галочку
 const get=i=>(words[i>>>5]>>>(i&31))&1;
 // цвета: 8 цветов, 4 бита на клетку, 8 клеток в числе
 const PAL=[['Жёлтый','#ffd60a','#111'],['Красный','#ff3b30','#fff'],['Оранжевый','#ff9500','#111'],['Зелёный','#34c759','#111'],
-           ['Бирюзовый','#00c7be','#111'],['Фиолетовый','#af52de','#fff'],['Розовый','#ff6fb5','#111'],['Чёрный','#1c1c1e','#fff'],['Белый','#ffffff','#111']];
+           ['Бирюзовый','#00c7be','#111'],['Фиолетовый','#af52de','#fff'],['Розовый','#ff6fb5','#111'],['Чёрный','#1c1c1e','#fff'],['Белый','#ffffff','#111'],['Коричневый','#8b5a2b','#fff']];
 const cols=new Uint32Array(N/8);
 const getC=i=>{const c=(cols[i>>>3]>>>((i&7)*4))&15;return c<PAL.length?c:0};
 const PX=PAL.map(([,h])=>(255<<24|parseInt(h.slice(5,7),16)<<16|parseInt(h.slice(3,5),16)<<8|parseInt(h.slice(1,3),16))>>>0);
