@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-n">
+<meta name="site-version" content="2026-12-21-o">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -307,6 +307,7 @@ const ptrs=new Map();let drag=null,pinch=null;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function local(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 cv.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;                          // правая и средняя кнопки мыши галочки не трогают
   cv.setPointerCapture(e.pointerId);const p=local(e);ptrs.set(e.pointerId,p);
   if(ptrs.size===1){
     if(mode&&!asking){const q=cell(p);selA=q;selR=rect(q,q);drag=null;req();return}
@@ -328,6 +329,7 @@ cv.addEventListener('pointermove',e=>{
   $('pos').textContent=c>=0&&c<W&&r>=0&&r<W?'№ '+fmt(r*W+c+1)+(s<BOX?' · нажми, чтобы приблизить':''):'';
 });
 function up(e){
+  if(e.button!==0&&!ptrs.has(e.pointerId))return;
   const p=local(e);
   if(selA&&ptrs.size===1){selA=null;ptrs.delete(e.pointerId);askClear();return}
   if(drag&&!drag.moved&&ptrs.size===1)clickAt(p.x,p.y);
