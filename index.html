@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-h">
+<meta name="site-version" content="2026-12-21-k">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +53,20 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #rec{display:grid;gap:6px}#rec .item b{font-size:18px}
 #rec .mine{outline:2px solid var(--on)}
 #me{background:#ffd60a22}
+.ttl{display:grid;gap:6px;justify-items:start}
+.mail{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;font:700 13px Manrope,sans-serif;background:#fff;color:#1630d6;border-radius:999px}
+.mail i{width:9px;height:9px;border-radius:50%;background:#ff3b30;display:none}.mail.new i{display:inline-block}
+#chat{flex-direction:column;align-items:stretch;width:min(440px,calc(100vw - 24px));max-height:calc(100% - 28px)}
+#chat h2{margin:0;font:700 18px Unbounded,sans-serif}
+#chl{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:120px;max-height:46vh;padding:4px 2px}
+.bub{max-width:82%;padding:8px 12px;border-radius:14px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
+.bub small{display:block;opacity:.6;font-size:11px;margin-top:2px}
+.bub.me{align-self:flex-end;background:var(--on);color:#111;border-bottom-right-radius:4px}
+.bub.adm{align-self:flex-start;background:#fff;color:#111;border-bottom-left-radius:4px}
+#chf{display:flex;gap:8px}#chf textarea{flex:1;font:16px Manrope,sans-serif;border-radius:10px;border:0;padding:10px;background:#222;color:#fff;resize:none;min-height:44px;max-height:120px}
+#chf button{background:var(--on);color:#111}
+.thr{cursor:pointer}.thr .dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;flex:none}
+#chb{align-self:flex-start}
 #bkp h2{margin:0;font:700 18px Unbounded,sans-serif}
 #bkl{display:grid;gap:6px;max-height:50vh;overflow:auto}
 #bkp .go{background:var(--on);color:#111}
@@ -88,7 +104,8 @@ body.mini header{padding-block:8px}
   form{gap:6px}
   #stt{display:none}#st{font-size:12px}
   .soft{font-size:12px}
-  #pal{gap:3px;flex-wrap:nowrap}#pal button{width:26px;height:26px;min-width:0;min-height:0;border-width:2px;flex:none}
+  #pal{gap:3px;flex-wrap:nowrap;flex:1;min-width:0}
+  #pal button{--d:min(28px,calc((100vw - 100px) / 11));width:var(--d);height:var(--d);min-width:0;min-height:0;border-width:2px;flex:none}
   #pos{max-width:calc(100% - 76px);font-size:12px}
   #hd{width:38px}
 }
@@ -97,7 +114,8 @@ body.mini header{padding-block:8px}
 <body>
 <header>
   <div class="top">
-    <h1>Миллион галочек <span class="by">by ilia</span></h1>
+    <div class="ttl"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button>
+    <h1>Миллион галочек <span class="by">by ilia</span></h1></div>
     <div class="num"><span id="cnt">0</span><small>из 1 000 000</small></div>
   </div>
   <div class="bar"><i id="pb"></i></div>
@@ -129,10 +147,15 @@ body.mini header{padding-block:8px}
   <div class="panel" id="mep" role="dialog" aria-label="Мои галочки"><h2>Мои галочки</h2>
     <form id="nkf"><input id="nk" maxlength="16" placeholder="Твой ник" aria-label="Ник" autocomplete="nickname"><button>Сохранить</button></form>
     <div id="mys" class="soft"></div><h2>Рекорд дня</h2><div id="rec"></div><button id="mex">Закрыть</button></div>
+  <div class="panel" id="chat" role="dialog" aria-label="Чат с админом"><div style="display:flex;gap:8px;align-items:center"><button id="chb">‹ Назад</button><h2 id="cht">Письмо админу</h2></div>
+    <p class="soft" id="chn" style="margin:0">Это твой личный чат: сообщения видишь только ты и админ.</p>
+    <div id="chl"></div>
+    <form id="chf"><textarea id="chi" maxlength="500" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
+    <button id="chx">Закрыть</button></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
 </main>
 <span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -508,8 +531,8 @@ async function connect(){
   if(SUPABASE_URL==='ВСТАВЬ_СЮДА'){status('off','База не подключена — галочки видишь только ты (см. инструкцию)');return}
   if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const ch=sb.channel('checkboxes');
-  ch.on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
+  const ch=sb.channel('checkboxes');CH=ch;
+  ch.on('broadcast',{event:'mail'},()=>onMail()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
@@ -517,10 +540,57 @@ async function connect(){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        ch.track({at:Date.now()});loadMe();
+        ch.track({at:Date.now()});loadMe();checkMail();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
+// ---------- чат «Письмо админу»: у каждого свой; админ видит все чаты ----------
+let CH=null,chatOpen=false,thread=null;   // thread — чат, открытый у админа
+const ago=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function bubbles(list){const L=$('chl');L.textContent='';
+  if(!list.length){const p=document.createElement('p');p.className='soft';p.textContent=pass?'Сообщений пока нет':'Напиши, что хочешь — админ ответит здесь.';L.append(p)}
+  for(const m of list.slice().reverse()){const d=document.createElement('div');
+    const mine=pass?m.from_admin:!m.from_admin;d.className='bub '+(mine?'me':'adm');d.textContent=m.body;
+    const t=document.createElement('small');t.textContent=(m.from_admin?'Админ · ':'')+ago(m.created_at);d.append(t);L.append(d)}
+  L.scrollTop=L.scrollHeight}
+async function checkMail(){
+  if(!sb)return;
+  if(pass){const {data}=await sb.rpc('admin_threads',{pass});const n=(data||[]).reduce((a,x)=>a+(x.unread|0),0);
+    $('mlt').textContent=n?`Письма (${n})`:'Письма';$('ml').classList.toggle('new',n>0);return data||[]}
+  const {data}=await sb.rpc('my_msgs',{pid:PID});const last=(data||[]).find(m=>m.from_admin);
+  let seen=0;try{seen=+localStorage.getItem('galochka-seen')||0}catch(e){}
+  $('ml').classList.toggle('new',!!last&&last.id>seen&&!chatOpen);return data||[]}
+async function showChat(){
+  $('chat').classList.add('show');chatOpen=true;$('chb').style.display=pass&&thread?'':'none';
+  $('chf').style.display=!pass||thread?'flex':'none';$('chn').style.display=pass?'none':'';
+  if(pass&&!thread){                                   // админ: список чатов
+    $('cht').textContent='Письма';const L=$('chl');L.textContent='Загружаю…';
+    const list=await checkMail();L.textContent='';
+    if(!list.length){L.textContent='Писем пока нет';return}
+    for(const x of list){const it=document.createElement('div');it.className='item thr';
+      if(x.unread)it.append(Object.assign(document.createElement('i'),{className:'dot'}));
+      const sp=document.createElement('span');sp.textContent=(x.nick||'Гость '+x.pid.slice(0,4).toUpperCase())+': '+(x.last_from_admin?'ты: ':'')+x.last_body.slice(0,60);
+      const t=document.createElement('small');t.className='soft';t.textContent=ago(x.last_at);t.style.flex='none';
+      it.append(sp,t);it.onclick=()=>{thread=x;showChat()};L.append(it)}
+    return}
+  if(pass){$('cht').textContent=thread.nick||'Гость '+thread.pid.slice(0,4).toUpperCase();
+    const {data,error}=await sb.rpc('admin_msgs',{pass,pid:thread.pid});if(error){keyErr(error);return}bubbles(data||[]);checkMail();return}
+  $('cht').textContent='Письмо админу';
+  const list=await checkMail();bubbles(list);
+  const last=list.find(m=>m.from_admin);if(last)try{localStorage.setItem('galochka-seen',last.id)}catch(e){}
+  $('ml').classList.remove('new');
+}
+function onMail(){if(chatOpen)showChat();else checkMail()}
+const ring=()=>CH&&CH.send({type:'broadcast',event:'mail',payload:{}});
+$('ml').onclick=()=>{if(chatOpen){$('chat').classList.remove('show');chatOpen=false}else{thread=null;showChat()}};
+$('chx').onclick=()=>{$('chat').classList.remove('show');chatOpen=false;thread=null};
+$('chb').onclick=()=>{thread=null;showChat()};
+$('chi').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chf').requestSubmit()}});
+$('chf').addEventListener('submit',async e=>{e.preventDefault();const v=$('chi').value.trim();if(!v||!sb)return;
+  const {error}=pass&&thread?await sb.rpc('admin_reply',{pass,pid:thread.pid,body:v}):await sb.rpc('send_msg',{pid:PID,body:v});
+  if(error){const m=error.message||'';say(/slow down/.test(m)?'Слишком часто — подожди минутку':/length/.test(m)?'Сообщение слишком длинное':/send_msg|admin_reply/.test(m)?'Сначала запусти SQL для чата в Supabase':'Не отправилось, попробуй ещё раз');return}
+  $('chi').value='';ring();showChat()});
+setInterval(()=>{if(sb)chatOpen?showChat():checkMail()},45000);   // запасная проверка, если «звонок» не дошёл
 // ---------- свернуть / развернуть шапку ----------
 function setMini(on){document.body.classList.toggle('mini',on);$('hd').textContent=on?'▼':'▲';
   $('hd').setAttribute('aria-label',on?'Развернуть шапку':'Свернуть шапку');$('hd').title=on?'Развернуть шапку':'Свернуть шапку';
