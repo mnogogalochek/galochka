@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-20-a">
+<meta name="site-version" content="2026-12-21-a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -43,8 +43,8 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);transform:scale(1.08)}
 #msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.show{opacity:1}
-#er,#rf{display:none}#er.on{background:#ff3d7f;color:#fff}
-.admin #er,.admin #rf{display:inline-block}
+#er,#rf,#wt,#wts{display:none}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
+.admin #er,.admin #rf,.admin #wt,.admin #wts{display:inline-block}
 .panel{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;color:#fff;padding:14px;border-radius:12px;display:none;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:calc(100% - 24px);z-index:2}
 .panel.show{display:flex}
 .panel input{width:12em;background:#222}
@@ -69,6 +69,8 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
     <button id="all" class="hot">Показать все</button>
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
     <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
+    <button id="wt" class="on" title="Показывать, где ставят и стирают">Наблюдение: вкл</button>
+    <span id="wts" class="soft"></span>
     <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
     <span id="st"><b></b><span id="stt">Подключаюсь к общему полю…</span></span>
     <span id="on" class="soft"></span>
@@ -175,6 +177,16 @@ function drawField(){
 
 function draw(){
   drawField();
+  if(pass&&watch&&acts.length){
+    const now=Date.now();ctx.setTransform(dpr,0,0,dpr,0,0);
+    const R=Math.max(9,s*.75);
+    for(const[add,clr] of[[1,'61,255,138'],[0,'255,59,48']]){
+      for(const a of acts){if(a.add!==add)continue;const age=(now-a.t)/WATCH_MS;if(age>=1)continue;
+        const x=(a.c-cx+.5)*s,y=(a.r-cy+.5)*s;if(x<-R||y<-R||x>vw+R||y>vh+R)continue;
+        ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fillStyle=`rgba(${clr},${.28*(1-age)})`;ctx.fill();
+        ctx.lineWidth=2.5;ctx.strokeStyle=`rgba(${clr},${1-age})`;ctx.stroke()}
+    }
+  }
   if(selR){const[r0,c0,r1,c1]=selR;ctx.setTransform(dpr,0,0,dpr,0,0);
     const x=(c0-cx)*s,y=(r0-cy)*s,w=(c1-c0+1)*s,h=(r1-r0+1)*s;
     ctx.fillStyle='rgba(255,61,127,.25)';ctx.fillRect(x,y,w,h);
@@ -316,6 +328,24 @@ function toggle(i){
 }
 let applyT=0;function changed(){if(!applyT)applyT=requestAnimationFrame(()=>{applyT=0;recount();offDirty=true;draw()})}
 function put(r){if(r&&r.id>=0&&r.id<words.length&&!pendW.get(r.id))words[r.id]=r.v>>>0}
+// ---------- наблюдение админа: где ставят (зелёным) и где стирают (красным) ----------
+const WATCH_MS=60000;let watch=true,acts=[];
+function liveW(r){
+  if(pass&&r&&r.id>=0&&r.id<words.length&&!pendW.get(r.id)){
+    const was=words[r.id],nv=r.v>>>0,d=(was^nv)>>>0,t=Date.now();
+    if(d)for(let k=0;k<32;k++)if(d>>>k&1){const i=r.id*32+k;acts.push({r:Math.floor(i/W),c:i%W,add:(nv>>>k)&1,t})}
+    if(acts.length>20000)acts=acts.slice(-20000);
+  }
+  put(r);
+}
+function watchTick(){
+  const now=Date.now();acts=acts.filter(a=>now-a.t<WATCH_MS);
+  let p=0,m=0;for(const a of acts)a.add?p++:m++;
+  $('wts').textContent=pass?`За минуту: +${fmt(p)} поставили, −${fmt(m)} стёрли`:'';
+  if(acts.length&&watch)req();
+}
+setInterval(watchTick,500);
+$('wt').onclick=()=>{watch=!watch;$('wt').classList.toggle('on',watch);$('wt').textContent='Наблюдение: '+(watch?'вкл':'выкл');req()};
 function putC(r){if(r&&r.id>=0&&r.id<cols.length&&!pendC.get(r.id))cols[r.id]=r.v>>>0}
 async function loadTable(t,fn){
   for(let from=0;;from+=1000){
@@ -328,7 +358,7 @@ async function connect(){
   if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const ch=sb.channel('checkboxes');
-  ch.on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{put(p.new);changed()})
+  ch.on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
