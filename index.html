@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-c">
+<meta name="site-version" content="2026-12-21-d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,10 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #msg.show{opacity:1}
 #er,#rf,#wt,#wts,#pk,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
 .admin #er,.admin #rf,.admin #wt,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
-#top{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#top,#bkp{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#bkp h2{margin:0;font:700 18px Unbounded,sans-serif}
+#bkl{display:grid;gap:6px;max-height:50vh;overflow:auto}
+#bkp .go{background:var(--on);color:#111}
 #top h2{margin:0 0 4px;font:700 18px Unbounded,sans-serif}
 .item{display:flex;gap:10px;align-items:center;background:#1e1e1e;border-radius:10px;padding:8px}
 .item b{font:800 22px Unbounded,sans-serif;width:34px;text-align:center;flex:none}
@@ -99,6 +102,7 @@ body.mini header{padding-block:8px}
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
     <button id="pk" title="Выделить рисунок и поставить его в Топ-3">Выбрать в топ</button>
     <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
+    <button id="bk" class="adm" title="Резервные копии поля">Копии</button>
     <button id="wt" class="on" title="Показывать, где ставят и стирают">Наблюдение: вкл</button>
     <span id="wts" class="soft"></span>
     <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
@@ -115,6 +119,7 @@ body.mini header{padding-block:8px}
   <div id="upd" role="status"><span>Сайт обновился</span><button id="updb">Обновить</button></div>
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
+  <div class="panel" id="bkp" role="dialog" aria-label="Резервные копии"><h2>Копии поля</h2><p class="soft" style="margin:0">Сохраняются сами каждый час, хранятся 48 последних.</p><button id="bknow" class="go">Сохранить сейчас</button><div id="bkl"></div><button id="bkx">Закрыть</button></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
 </main>
 <span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
@@ -369,6 +374,30 @@ $('topx').onclick=()=>$('top').classList.remove('show');
 // «Обновить»: свежая версия сайта мимо кэша; галочки в базе, ключ админа в браузере — всё остаётся
 const fresh=()=>location.replace(location.pathname+'?v='+Date.now());
 $('rf').onclick=fresh;$('updb').onclick=fresh;
+// ---------- резервные копии (только админ) ----------
+async function openBk(){
+  $('bkp').classList.add('show');const L=$('bkl');L.textContent='Загружаю…';
+  if(!sb){L.textContent='Нет связи с базой';return}
+  const {data,error}=await sb.rpc('list_snaps',{pass});
+  if(error){if(!keyErr(error))L.textContent=/list_snaps/.test(error.message||'')?'Сначала запусти SQL для копий в Supabase':'Не удалось загрузить';return}
+  L.textContent='';if(!data||!data.length){L.textContent='Копий пока нет';return}
+  for(const x of data){
+    const it=document.createElement('div');it.className='item';
+    const sp=document.createElement('span');sp.textContent=new Date(x.taken_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+fmt(x.checked)+' галочек';
+    const go=document.createElement('button');go.textContent='Откатить';
+    go.onclick=async()=>{
+      if(go.dataset.sure!=='1'){go.dataset.sure='1';go.textContent='Точно? Нажми ещё';go.className='go';return}
+      go.textContent='Откатываю…';go.disabled=true;
+      const {error}=await sb.rpc('restore_snap',{snap:x.id,pass});
+      if(error){if(!keyErr(error))say('Не получилось откатить');go.disabled=false;go.textContent='Откатить';return}
+      $('bkp').classList.remove('show');say('Поле откатено на '+sp.textContent.split(' · ')[0]);
+    };
+    it.append(sp,go);L.append(it);
+  }
+}
+$('bk').onclick=()=>$('bkp').classList.contains('show')?$('bkp').classList.remove('show'):openBk();
+$('bkx').onclick=()=>$('bkp').classList.remove('show');
+$('bknow').onclick=async()=>{const {error}=await sb.rpc('snap_now',{pass});if(error){if(!keyErr(error))say('Не получилось сохранить');return}say('Копия сохранена');openBk()};
 // раз в минуту проверяем, не вышла ли новая версия сайта (галочки при обновлении не пропадают)
 const MYVER=document.querySelector('meta[name=site-version]').content;
 async function checkVer(){
@@ -401,11 +430,12 @@ function toggle(i){
   stats();offDirty=true;req();
   if(!sb)return;
   inc(pendW,w);inc(pendC,k);
-  sb.rpc('tap',{cell:i,color:sel}).then(({data,error})=>{
+  sb.rpc('tap',pass?{cell:i,color:sel,pass}:{cell:i,color:sel}).then(({data,error})=>{
     const nw=dec(pendW,w),nc=dec(pendC,k);
     if(error){
       if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);
-      say(/tap/.test(error.message||'')?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
+      const em=error.message||'';
+      say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
     }else if(data){
       if(!nw&&typeof data.w==='number')words[w]=data.w>>>0;
       if(!nc&&typeof data.c==='number')cols[k]=data.c>>>0;
