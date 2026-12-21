@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-k">
+<meta name="site-version" content="2026-12-21-l">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +54,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #rec .mine{outline:2px solid var(--on)}
 #me{background:#ffd60a22}
 .ttl{display:grid;gap:6px;justify-items:start}
+.gold{font:700 14px Manrope,sans-serif;color:#ffd60a}
+#gwin{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.3s;background:#111;color:#ffd60a;padding:18px 22px;border-radius:16px;font:800 20px Unbounded,sans-serif;text-align:center;pointer-events:none;z-index:4;box-shadow:0 0 0 4px #ffd60a}
+#gwin.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .mail{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;font:700 13px Manrope,sans-serif;background:#fff;color:#1630d6;border-radius:999px}
 .mail i{width:9px;height:9px;border-radius:50%;background:#ff3b30;display:none}.mail.new i{display:inline-block}
 #chat{flex-direction:column;align-items:stretch;width:min(440px,calc(100vw - 24px));max-height:calc(100% - 28px)}
@@ -123,6 +126,8 @@ body.mini header{padding-block:8px}
     <button id="all" class="hot">Показать все</button>
     <button id="tp">Топ-3</button>
     <button id="me" title="Мои галочки и ник">Я: 0</button>
+    <span id="gld" class="gold"></span>
+    <button id="gsp" class="adm" title="Спрятать новую золотую галочку">⭐ Спрятать сейчас</button>
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
     <button id="pk" title="Выделить рисунок и поставить его в Топ-3">Выбрать в топ</button>
     <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
@@ -140,6 +145,7 @@ body.mini header{padding-block:8px}
   <div id="pos">Выбери цвет и нажми на клетку · колёсико — приблизить</div>
   <div id="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button></div>
   <div id="msg"></div>
+  <div id="gwin">⭐ Ты нашёл<br>золотую галочку!</div>
   <div id="upd" role="status"><span>Сайт обновился</span><button id="updb">Обновить</button></div>
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
@@ -246,6 +252,16 @@ function drawField(){
 
 function draw(){
   drawField();
+  if(goldCell!=null){
+    const r=Math.floor(goldCell/W),c=goldCell%W,ph=(Date.now()%1200)/1200,pulse=.5+.5*Math.sin(ph*Math.PI*2);
+    const x=(c-cx+.5)*s,y=(r-cy+.5)*s;ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(s>=BOX){const pad=Math.max(1,s*.1),sz=s-2*pad;
+      ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect((c-cx)*s+pad,(r-cy)*s+pad,sz,sz,sz*.22);ctx.fill();
+      ctx.fillStyle='#b8860b';ctx.font=`900 ${Math.round(sz*.75)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',x,y+sz*.04)}
+    const R=Math.max(8,s*.9)*(1.1+.5*pulse);
+    const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(255,214,10,${.9})`);g.addColorStop(1,'rgba(255,214,10,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
+  }
   if(flashR){const[r0,c0,r1,c1]=flashR;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='#ffd60a';ctx.lineWidth=4;ctx.setLineDash([10,6]);
     ctx.strokeRect((c0-cx)*s-3,(r0-cy)*s-3,(c1-c0+1)*s+6,(r1-r0+1)*s+6);ctx.setLineDash([])}
   if(pass&&watch&&acts.length){
@@ -444,6 +460,7 @@ function clickAt(x,y){
   const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
   if(c<0||c>=W||r<0||r>=W)return;
   if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
+  if(r*W+c===goldCell)return claimGold(goldCell);
   toggle(r*W+c);
 }
 
@@ -481,7 +498,7 @@ function toggle(i){
 let PID='';try{PID=localStorage.getItem('galochka-pid')||''}catch(e){}
 if(!/^[0-9a-f-]{36}$/.test(PID)){PID=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));try{localStorage.setItem('galochka-pid',PID)}catch(e){}}
 let me={nick:'',today:0,total:0};
-function setMe(x){me={...me,...x};$('me').textContent=(me.nick?me.nick:'Я')+': '+fmt(me.today|0);
+function setMe(x){me={...me,...x};$('me').textContent=(me.nick?me.nick:'Я')+(me.gold?' ⭐'+me.gold:'')+': '+fmt(me.today|0);
   $('mys').textContent=`Сегодня поставил: ${fmt(me.today|0)} · всего: ${fmt(me.total|0)}`}
 async function loadMe(){if(!sb)return;const {data}=await sb.rpc('my_stats',{pid:PID});if(data)setMe(data)}
 async function openMe(){
@@ -491,7 +508,7 @@ async function openMe(){
   if(error){R.textContent=/top_today/.test(error.message||'')?'Сначала запусти SQL для ников в Supabase':'Не удалось загрузить';return}
   R.textContent='';if(!data||!data.length){R.textContent='Сегодня ещё никто не поставил галочку с ником — будь первым!';return}
   data.forEach((x,j)=>{const it=document.createElement('div');it.className='item'+(me.nick&&x.nick===me.nick?' mine':'');
-    const b=document.createElement('b');b.textContent=j+1;const sp=document.createElement('span');sp.textContent=x.nick;
+    const b=document.createElement('b');b.textContent=j+1;const sp=document.createElement('span');sp.textContent=x.nick+(x.gold?' ⭐'+x.gold:'');
     const n=document.createElement('span');n.textContent=fmt(x.today);n.style.flex='none';it.append(b,sp,n);R.append(it)});
 }
 $('me').onclick=()=>$('mep').classList.contains('show')?$('mep').classList.remove('show'):openMe();
@@ -500,6 +517,24 @@ $('nkf').addEventListener('submit',async e=>{e.preventDefault();const v=$('nk').
   const {data,error}=await sb.rpc('set_nick',{pid:PID,nick:v});
   if(error){const m=error.message||'';say(/length/.test(m)?'Ник — от 2 до 16 символов':/bad nick/.test(m)?'Такой ник нельзя':/set_nick/.test(m)?'Сначала запусти SQL для ников в Supabase':'Не получилось сохранить');return}
   setMe({nick:data});say('Ник сохранён: '+data);openMe()});
+// ---------- золотая галочка ----------
+let goldCell=null,goldInfo=null;
+function nextHalf(){const d=new Date();d.setMinutes(30,0,0);if(d<=new Date())d.setHours(d.getHours()+1);return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+async function loadGold(){if(!sb)return;const {data,error}=await sb.rpc('gold_state');if(error||!data){$('gld').textContent='';goldCell=null;return}
+  goldInfo=data;goldCell=typeof data.cell==='number'?data.cell:null;
+  $('gld').textContent=goldCell!=null?'✨ Где-то спрятана золотая галочка!':`⭐ Нашёл: ${data.finder} · следующая в ${nextHalf()}`;req()}
+async function claimGold(cell){
+  const {data,error}=await sb.rpc('claim_gold',{pid:PID,cell});
+  if(error){say(/slow down/.test(error.message||'')?'Слишком быстро!':'Не получилось, попробуй ещё раз');return}
+  if(data&&data.ok){setMe({gold:data.gold});const w=$('gwin');w.classList.add('show');setTimeout(()=>w.classList.remove('show'),2500);
+    CH&&CH.send({type:'broadcast',event:'gold',payload:{}})}
+  else say('Эх, кто-то нашёл её раньше!');
+  loadGold();
+}
+setInterval(()=>{if(goldCell!=null)req()},100);                    // мерцание
+setInterval(()=>{if(sb)loadGold()},60000);                         // новая появится в :30
+$('gsp').onclick=async()=>{const {error}=await sb.rpc('spawn_gold_now',{pass});if(error){if(!keyErr(error))say(/spawn_gold/.test(error.message||'')?'Сначала запусти SQL для золотой галочки':'Не получилось');return}
+  CH&&CH.send({type:'broadcast',event:'gold',payload:{}});say('Золотая галочка спрятана!');loadGold()};
 let applyT=0;function changed(){if(!applyT)applyT=requestAnimationFrame(()=>{applyT=0;recount();offDirty=true;draw()})}
 function put(r){if(r&&r.id>=0&&r.id<words.length&&!pendW.get(r.id))words[r.id]=r.v>>>0}
 // ---------- наблюдение админа: где ставят (зелёным) и где стирают (красным) ----------
@@ -532,7 +567,7 @@ async function connect(){
   if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const ch=sb.channel('checkboxes');CH=ch;
-  ch.on('broadcast',{event:'mail'},()=>onMail()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
+  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
@@ -540,7 +575,7 @@ async function connect(){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        ch.track({at:Date.now()});loadMe();checkMail();
+        ch.track({at:Date.now()});loadMe();checkMail();loadGold();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
