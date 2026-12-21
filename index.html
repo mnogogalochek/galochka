@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-q">
+<meta name="site-version" content="2026-12-21-s">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +48,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #er,#rf,#wt,#wts,#pk,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
 .admin #er,.admin #rf,.admin #wt,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
 #top,#bkp,#mep{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+/* окна-колонки никогда не переносят кнопки вбок: длинный список прокручивается внутри */
+#top,#bkp,#mep,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
+#chl,#dml,#bkl,#topl,#rec{flex:1 1 auto;min-height:60px;overflow:auto}
 #mep h2{margin:4px 0 0;font:700 18px Unbounded,sans-serif}
 #nkf input{flex:1;background:#222}
 #rec{display:grid;gap:6px}#rec .item b{font-size:18px}
@@ -76,7 +79,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 .bub{max-width:82%;padding:8px 12px;border-radius:14px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
 .bub small{display:block;opacity:.6;font-size:11px;margin-top:2px}
 .bub.me{align-self:flex-end;background:var(--on);color:#111;border-bottom-right-radius:4px}
-.bub.adm{align-self:flex-start;background:#fff;color:#111;border-bottom-left-radius:4px}
+.bub.oth{align-self:flex-start;background:#fff;color:#111;border-bottom-left-radius:4px}
 #chf{display:flex;gap:8px}#chf textarea{flex:1;font:16px Manrope,sans-serif;border-radius:10px;border:0;padding:10px;background:#222;color:#fff;resize:none;min-height:44px;max-height:120px}
 #chf button{background:var(--on);color:#111}
 .thr{cursor:pointer}.thr .dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;flex:none}
@@ -617,7 +620,7 @@ const ago=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hou
 function bubbles(list){const L=$('chl');L.textContent='';
   if(!list.length){const p=document.createElement('p');p.className='soft';p.textContent=pass?'Сообщений пока нет':'Напиши, что хочешь — админ ответит здесь.';L.append(p)}
   for(const m of list.slice().reverse()){const d=document.createElement('div');
-    const mine=pass?m.from_admin:!m.from_admin;d.className='bub '+(mine?'me':'adm');d.textContent=m.body;
+    const mine=pass?m.from_admin:!m.from_admin;d.className='bub '+(mine?'me':'oth');d.textContent=m.body;
     const t=document.createElement('small');t.textContent=(m.from_admin?'Админ · ':'')+ago(m.created_at);d.append(t);L.append(d)}
   L.scrollTop=L.scrollHeight}
 async function checkMail(){
@@ -678,7 +681,7 @@ $('whox').onclick=()=>$('who').classList.remove('show');
 $('whow').onclick=()=>{$('who').classList.remove('show');if(whoInfo){dmWith={pub:whoInfo.pub,nick:whoInfo.nick};showDm()}};
 function dmBubbles(list){const L=$('dml');L.textContent='';
   if(!list.length){const p=document.createElement('p');p.className='soft';p.textContent='Сообщений пока нет — напиши первым!';L.append(p)}
-  for(const m of list.slice().reverse()){const d=document.createElement('div');d.className='bub '+(m.mine?'me':'adm');d.textContent=m.body;
+  for(const m of list.slice().reverse()){const d=document.createElement('div');d.className='bub '+(m.mine?'me':'oth');d.textContent=m.body;
     const t=document.createElement('small');t.textContent=ago(m.at);d.append(t);L.append(d)}
   L.scrollTop=L.scrollHeight}
 async function checkDm(){if(!sb)return[];const {data}=await sb.rpc('dm_threads',{pid:PID});
