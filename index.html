@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-21-m">
+<meta name="site-version" content="2026-12-21-n">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +54,17 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #rec .mine{outline:2px solid var(--on)}
 #me{background:#ffd60a22}
 .ttl{display:grid;gap:6px;justify-items:start}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.mail.adm{display:none}.admin .mail.adm{display:inline-flex}
+@media (pointer:coarse){.desk{display:none!important}}
+#who{position:absolute;z-index:3;display:none;background:#111;color:#fff;border-radius:12px;padding:10px 12px;min-width:200px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#who.show{display:grid;gap:8px}#who b{font:700 16px Manrope,sans-serif;overflow-wrap:anywhere}#who .row{display:flex;gap:6px}
+#who button{min-height:36px;font-size:14px}#who .go{background:var(--on);color:#111}
+#dmp{flex-direction:column;align-items:stretch;width:min(440px,calc(100vw - 24px));max-height:calc(100% - 28px)}
+#dmp h2{margin:0;font:700 18px Unbounded,sans-serif;flex:1;overflow-wrap:anywhere}
+#dml{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:120px;max-height:44vh;padding:4px 2px}
+#dmf{display:flex;gap:8px}#dmf textarea{flex:1;font:16px Manrope,sans-serif;border-radius:10px;border:0;padding:10px;background:#222;color:#fff;resize:none;min-height:44px}
+#dmf button{background:var(--on);color:#111}
 .gold{font:700 14px Manrope,sans-serif;color:#ffd60a}
 #gwin{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.3s;background:#111;color:#ffd60a;padding:18px 22px;border-radius:16px;font:800 20px Unbounded,sans-serif;text-align:center;pointer-events:none;z-index:4;box-shadow:0 0 0 4px #ffd60a}
 #gwin.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -117,7 +128,7 @@ body.mini header{padding-block:8px}
 <body>
 <header>
   <div class="top">
-    <div class="ttl"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button>
+    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail desk" title="Личные сообщения"><span>Сообщения</span><i></i></button><button id="dma" class="mail adm" title="Проверить личные сообщения">Личка (проверка)</button></div>
     <h1>Миллион галочек <span class="by">by ilia</span></h1></div>
     <div class="num"><span id="cnt">0</span><small>из 1 000 000</small></div>
   </div>
@@ -159,6 +170,13 @@ body.mini header{padding-block:8px}
     <div id="chl"></div>
     <form id="chf"><textarea id="chi" maxlength="500" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <button id="chx">Закрыть</button></div>
+  <div id="who" role="dialog" aria-label="Кто поставил галочку"><span class="soft" id="whos">Поставил(а):</span><b id="whon"></b><span class="soft" id="whot"></span>
+    <div class="row"><button id="whow" class="go">Написать</button><button id="whox">Закрыть</button></div></div>
+  <div class="panel" id="dmp" role="dialog" aria-label="Личные сообщения"><div style="display:flex;gap:8px;align-items:center"><button id="dmback">‹ Назад</button><h2 id="dmt">Сообщения</h2></div>
+    <p class="soft" id="dmn" style="margin:0">Не пиши телефон, адрес и ссылки — такие сообщения не отправятся. Админ может проверять переписку.</p>
+    <div id="dml"></div>
+    <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
+    <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
 </main>
 <span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
@@ -570,7 +588,7 @@ async function connect(){
   if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const ch=sb.channel('checkboxes');CH=ch;
-  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
+  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
@@ -578,7 +596,7 @@ async function connect(){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        ch.track({at:Date.now()});loadMe();checkMail();loadGold();
+        ch.track({at:Date.now()});loadMe();checkMail();loadGold();loadPub();checkDm();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
@@ -629,6 +647,67 @@ $('chf').addEventListener('submit',async e=>{e.preventDefault();const v=$('chi')
   if(error){const m=error.message||'';say(/slow down/.test(m)?'Слишком часто — подожди минутку':/length/.test(m)?'Сообщение слишком длинное':/send_msg|admin_reply/.test(m)?'Сначала запусти SQL для чата в Supabase':'Не отправилось, попробуй ещё раз');return}
   $('chi').value='';ring();showChat()});
 setInterval(()=>{if(sb)chatOpen?showChat():checkMail()},45000);   // запасная проверка, если «звонок» не дошёл
+// ---------- кто поставил галочку (правый клик) и личные сообщения ----------
+let dmWith=null,dmOpen=false,whoInfo=null;
+const fine=matchMedia('(pointer:fine)');
+cv.addEventListener('contextmenu',async e=>{
+  e.preventDefault();if(!fine.matches||!sb)return;
+  const p=local(e),c=Math.floor(cx+p.x/s),r=Math.floor(cy+p.y/s);if(c<0||c>=W||r<0||r>=W)return;
+  const box=$('who');box.style.left=Math.min(p.x+8,vw-230)+'px';box.style.top=Math.min(p.y+8,vh-140)+'px';
+  if(!get(r*W+c)){whoInfo=null;$('whos').textContent='';$('whon').textContent='Пустая клетка';$('whot').textContent='№ '+fmt(r*W+c+1);$('whow').style.display='none';box.classList.add('show');return}
+  $('whos').textContent='Поставил(а):';$('whon').textContent='…';$('whot').textContent='';$('whow').style.display='none';box.classList.add('show');
+  const {data,error}=await sb.rpc('who',{cell:r*W+c});
+  if(error){$('whon').textContent=/who/.test(error.message||'')?'Сначала запусти SQL для «кто поставил»':'Не удалось узнать';return}
+  if(!data){whoInfo=null;$('whon').textContent='Неизвестно';$('whot').textContent='галочка поставлена до того, как сайт начал это запоминать';return}
+  whoInfo=data;$('whon').textContent=data.nick;$('whot').textContent=ago(data.at);
+  const mine=data.pub===myPub;$('whow').style.display=mine?'none':'';if(mine)$('whot').textContent='Это твоя галочка · '+ago(data.at);
+});
+let myPub=null;async function loadPub(){if(sb){const {data}=await sb.rpc('my_pub',{pid:PID});myPub=data||null}}
+$('whox').onclick=()=>$('who').classList.remove('show');
+$('whow').onclick=()=>{$('who').classList.remove('show');if(whoInfo){dmWith={pub:whoInfo.pub,nick:whoInfo.nick};showDm()}};
+function dmBubbles(list){const L=$('dml');L.textContent='';
+  if(!list.length){const p=document.createElement('p');p.className='soft';p.textContent='Сообщений пока нет — напиши первым!';L.append(p)}
+  for(const m of list.slice().reverse()){const d=document.createElement('div');d.className='bub '+(m.mine?'me':'adm');d.textContent=m.body;
+    const t=document.createElement('small');t.textContent=ago(m.at);d.append(t);L.append(d)}
+  L.scrollTop=L.scrollHeight}
+async function checkDm(){if(!sb||!fine.matches)return[];const {data}=await sb.rpc('dm_threads',{pid:PID});
+  const n=(data||[]).reduce((a,x)=>a+(x.unread|0),0);$('dmb').classList.toggle('new',n>0);$('dmb').firstChild.textContent=n?`Сообщения (${n})`:'Сообщения';return data||[]}
+async function showDm(){
+  $('dmp').classList.add('show');dmOpen=true;$('dmback').style.display=dmWith?'':'none';
+  $('dmf').style.display=dmWith?'flex':'none';$('dmblk').style.display=dmWith?'':'none';
+  if(!dmWith){$('dmt').textContent='Сообщения';const L=$('dml');L.textContent='Загружаю…';const list=await checkDm();L.textContent='';
+    if(!list.length){L.textContent='Пока пусто. Нажми правой кнопкой на чью-нибудь галочку, чтобы написать её автору.';return}
+    for(const x of list){const it=document.createElement('div');it.className='item thr';
+      if(x.unread)it.append(Object.assign(document.createElement('i'),{className:'dot'}));
+      const sp=document.createElement('span');sp.textContent=x.nick+': '+(x.last_mine?'ты: ':'')+x.last_body.slice(0,60);
+      const t=document.createElement('small');t.className='soft';t.textContent=ago(x.last_at);t.style.flex='none';
+      it.append(sp,t);it.onclick=()=>{dmWith={pub:x.pub,nick:x.nick};showDm()};L.append(it)}
+    return}
+  $('dmt').textContent=dmWith.nick;
+  const {data,error}=await sb.rpc('dm_msgs',{pid:PID,other_pub:dmWith.pub});
+  if(error){$('dml').textContent=/dm_msgs/.test(error.message||'')?'Сначала запусти SQL для личных сообщений':'Не удалось загрузить';return}
+  dmBubbles(data||[]);checkDm();
+}
+$('dmb').onclick=()=>{if(dmOpen){$('dmp').classList.remove('show');dmOpen=false}else{dmWith=null;showDm()}};
+$('dmx').onclick=()=>{$('dmp').classList.remove('show');dmOpen=false;dmWith=null};
+$('dmback').onclick=()=>{dmWith=null;showDm()};
+$('dmi').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('dmf').requestSubmit()}});
+$('dmf').addEventListener('submit',async e=>{e.preventDefault();const v=$('dmi').value.trim();if(!v||!dmWith)return;
+  const {error}=await sb.rpc('dm_send',{pid:PID,to_pub:dmWith.pub,body:v});
+  if(error){const m=error.message||'';say(/bad text/.test(m)?'Так нельзя: без мата, телефонов и ссылок':/blocked/.test(m)?'Этот человек тебя заблокировал':/slow down/.test(m)?'Слишком часто — подожди минутку':/length/.test(m)?'Слишком длинное сообщение':/self/.test(m)?'Себе писать нельзя':'Не отправилось');return}
+  $('dmi').value='';CH&&CH.send({type:'broadcast',event:'dm',payload:{}});showDm()});
+$('dmblk').onclick=async()=>{if(!dmWith)return;const b=$('dmblk');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно заблокировать?';return}
+  b.dataset.sure='';b.textContent='Заблокировать';await sb.rpc('dm_block',{pid:PID,other_pub:dmWith.pub});say('Заблокирован — больше не сможет тебе писать');dmWith=null;showDm()};
+function onDm(){if(dmOpen)showDm();else checkDm()}
+setInterval(()=>{if(sb&&fine.matches)dmOpen?showDm():checkDm()},45000);
+// админ: проверка лички
+$('dma').onclick=async()=>{dmWith=null;$('dmp').classList.add('show');dmOpen=true;$('dmt').textContent='Личка (последние 200)';
+  $('dmback').style.display='none';$('dmf').style.display='none';$('dmblk').style.display='none';const L=$('dml');L.textContent='Загружаю…';
+  const {data,error}=await sb.rpc('admin_dms',{pass});if(error){if(!keyErr(error))L.textContent='Сначала запусти SQL для личных сообщений';return}
+  L.textContent='';if(!data||!data.length){L.textContent='Личных сообщений пока нет';return}
+  for(const x of data){const it=document.createElement('div');it.className='item';const sp=document.createElement('span');
+    sp.textContent=`${x.from_nick} → ${x.to_nick}: ${x.body}`;const t=document.createElement('small');t.className='soft';t.textContent=ago(x.at);t.style.flex='none';it.append(sp,t);L.append(it)}};
 // ---------- свернуть / развернуть шапку ----------
 function setMini(on){document.body.classList.toggle('mini',on);$('hd').textContent=on?'▼':'▲';
   $('hd').setAttribute('aria-label',on?'Развернуть шапку':'Свернуть шапку');$('hd').title=on?'Развернуть шапку':'Свернуть шапку';
