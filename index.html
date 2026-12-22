@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z7">
+<meta name="site-version" content="2026-12-22-z8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,6 +123,12 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd.show{display:flex}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
+#fxp{width:min(400px,calc(100vw - 24px));flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;max-height:calc(100% - 28px);overflow:auto;z-index:3}#fxp h2{margin:0;font:700 18px Unbounded,sans-serif}
+#fxv{width:100%;height:64px;border-radius:10px;background:#e3e9ff;flex:none}.fxl{font-size:13px;color:#b9c0dd}
+#fxc{display:flex;flex-wrap:wrap;gap:8px}#fxc span{position:relative}#fxc input{width:46px;min-height:46px;height:46px;padding:2px;border-radius:10px;background:#222}
+#fxc button{min-height:46px;width:46px;padding:0;font-size:20px}#fxc .rm{min-width:0;position:absolute;right:-7px;top:-7px;width:24px;height:24px;min-height:0;border-radius:50%;font-size:12px;background:#ff3d7f;color:#fff}
+.fxg{display:flex;gap:6px}.fxg button{flex:1;padding:0 4px;white-space:nowrap}.fxg button.on,#fxy{background:var(--on);color:#111}#fxn{width:100%}
+.fxs{width:42px;min-height:40px;flex:none;border-radius:8px}
 /* новогодний режим */
 #nyb,#nys,#nyg{display:none}.ny #nyb{display:inline-flex;font-variant-numeric:tabular-nums;white-space:nowrap}.ny #nyb.off{opacity:.65}
 .ny #nys,.ny #nyg{display:block;position:absolute;left:0;top:0;pointer-events:none;z-index:1}
@@ -261,6 +267,11 @@ body.mini header{padding-block:8px}
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
   <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» добавляет цвет в твою палитру. Клетки, нарисованные им, все видят в точном оттенке, но в палитре у других этого цвета нет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="fxp" role="dialog" aria-label="Мигающий цвет"><h2>Мигающий цвет</h2><canvas id="fxv" aria-hidden="true"></canvas>
+    <div class="fxl">Цвета</div><div id="fxc"></div>
+    <div class="fxl">Как пульсирует</div><div id="fxm" class="fxg"><button data-m="step">Мигает</button><button data-m="fade">Плавно</button><button data-m="wave">Волна</button><button data-m="spark">Искры</button></div>
+    <div class="fxl">Скорость</div><div id="fxt" class="fxg"><button data-t="1600">Медленно</button><button data-t="900">Средне</button><button data-t="450">Быстро</button></div>
+    <input id="fxn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><div class="fxg"><button id="fxy">Добавить цвет</button><button id="fxx">Отмена</button></div></div>
   <div class="panel" id="cdp" role="dialog" aria-label="Удалить цвет"><span id="cdt"></span><div id="cdpal"></div><div class="row"><button id="cdy" class="red">Удалить</button><button id="cdn">Отмена</button></div></div>
   <div class="panel" id="rcp" role="dialog" aria-label="Перекрасить область"><span id="rct"></span><div id="rcpal"></div><div class="row"><button id="rcy">Перекрасить</button><button id="rcn">Отмена</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
@@ -290,7 +301,18 @@ const OV=new Map();                              // клетка -> {hex,px,b: �
 let LOCALOV=[];try{const o=JSON.parse(localStorage.getItem('galochka-ov')||'[]');if(Array.isArray(o))LOCALOV=o.filter(x=>Array.isArray(x)&&x.length===3)}catch(e){}
 function ovSave(){}
 const ovOf=i=>{const o=OV.size&&OV.get(i);return o&&get(i)&&getC(i)===o.b?o:null};
-const ovPut=(cell,rgb,b)=>{const hex='#'+(rgb>>>0).toString(16).padStart(6,'0');OV.set(cell,{hex,px:pxOf(hex),b})};
+// мигающие цвета: строка вида «fade:1000:ff3b30,ffd60a» = вид : мс на цвет : цвета. Быстрее 400 мс не бывает — вредно для глаз
+const FXC=new Map(),FXS=new Set(),FXRE=/^(step|fade|wave|spark):(\d{3,4}):([0-9a-f]{6}(?:,[0-9a-f]{6}){1,5})$/,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fxOf(t){if(!t)return null;let f=FXC.get(t);if(f===undefined){const m=FXRE.exec(t);f=m?{t,m:m[1],ms:Math.max(400,+m[2]),c:m[3].split(',')}:null;if(f)f.n=f.c.map(h=>[0,2,4].map(j=>parseInt(h.slice(j,j+2),16)));FXC.set(t,f)}return f}
+function fxHex(f,r,c,now){                         // цвет клетки сейчас: время одно на всех, поэтому у всех мигает одинаково
+  const n=f.c.length;let p=(now/f.ms)%n;if(f.m==='wave')p+=(r+c)/4;else if(f.m==='spark')p+=((r*7919+c*104729)%997)/997*n;
+  p%=n;const k=Math.floor(p);let q=p-k;if(f.m==='step')return '#'+f.c[k];
+  if(f.m==='spark')q=q<.6?0:(q-.6)/.4;q=Math.round(q*6)/6;const a=f.n[k],b=f.n[(k+1)%n];
+  return '#'+a.map((v,j)=>Math.round(v+(b[j]-v)*q).toString(16).padStart(2,'0')).join('')}
+const ovSet=(cell,o)=>{OV.set(cell,o);if(o.fx)FXS.add(cell);else FXS.delete(cell)},ovDel=cell=>{OV.delete(cell);FXS.delete(cell)};
+const ovPut=(cell,rgb,b,fx)=>{const hex='#'+(rgb>>>0).toString(16).padStart(6,'0');let f=fxOf(fx);if(f&&'#'+f.c[0]!==hex)f=null;ovSet(cell,{hex,px:pxOf(hex),b,fx:f})};
+const FXN={step:'мигает',fade:'переливается',wave:'волна',spark:'искры'};
+const BG=k=>k>=100&&CUS[k]&&CUS[k].fx?'linear-gradient(90deg,'+CUS[k].fx.c.map((h,j,a)=>`#${h} ${j*100/a.length}% ${(j+1)*100/a.length}%`).join(',')+')':HX(k);
 const HX=k=>k>=100?(CUS[k]?CUS[k].hex:'#888888'):PAL[k][1];
 function nearestG(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;let best=ORD[0],bd=1e9;
   for(const k of ORD){const m=parseInt(PAL[k][1].slice(1),16),d=((m>>16)-r)**2+((m>>8&255)-g)**2+((m&255)-b)**2;if(d<bd){bd=d;best=k}}return best}
@@ -349,15 +371,16 @@ function drawField(){
     if(offDirty)rebuildOff();
     ctx.imageSmoothingEnabled=s<1.5;
     ctx.drawImage(off,-cx*s,-cy*s,W*s,W*s);
+    if(FXS.size&&!SHOW&&!still){const t=Date.now(),z=s<1.5?s:s+.4;for(const i of FXS){const r=Math.floor(i/W),c=i%W,x=(c-cx)*s,y=(r-cy)*s;if(x<-s||y<-s||x>vw||y>vh)continue;const o=ovOf(i);if(o&&o.fx){ctx.fillStyle=fxHex(o.fx,r,c,t);ctx.fillRect(x,y,z,z)}}}
     if(SHOW){const z=Math.max(3,s);ctx.fillStyle=SH.gold;for(const i of showList)if(get(i))ctx.fillRect((i%W+.5-cx)*s-z/2,(Math.floor(i/W)+.5-cy)*s-z/2,z,z)}   // издалека делаем крупнее, иначе не видно
     return;
   }
   const c0=Math.max(0,Math.floor(cx)),c1=Math.min(W,Math.ceil(cx+vw/s)),r0=Math.max(0,Math.floor(cy)),r1=Math.min(W,Math.ceil(cy+vh/s));
   const pad=Math.max(1,s*.1),sz=s-2*pad,rr=s>=16?sz*.22:0;
   const rect=(x,y)=>rr?ctx.roundRect(x,y,sz,sz,rr):ctx.rect(x,y,sz,sz);
-  const groups=PAL.map(()=>[]),ex={};
+  const groups=PAL.map(()=>[]),ex={},now=Date.now();
   ctx.beginPath();
-  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=SHOW?{hex:SHOW[i]?SH.gold:SH.grey}:ovOf(i);if(o)(ex[o.hex]||(ex[o.hex]=[])).push(x,y);else groups[getC(i)].push(x,y)}else rect(x,y)}}
+  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=SHOW?{hex:SHOW[i]?SH.gold:SH.grey}:ovOf(i);if(o){let h=o.hex;if(o.fx&&!still)h=fxHex(o.fx,r,c,now);(ex[h]||(ex[h]=[])).push(x,y)}else groups[getC(i)].push(x,y)}else rect(x,y)}}
   ctx.fillStyle=SHOW?SH.off:col.box;ctx.fill();
   groups.forEach((g,k)=>{if(!g.length)return;ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=PAL[k][1];ctx.fill()});
   for(const c in ex){const g=ex[c];ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=c;ctx.fill()}
@@ -622,7 +645,7 @@ function clickAt(x,y){
   if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
   if(r*W+c===goldCell)return claimGold(goldCell);
   if(pip){const i=r*W+c;if(!get(i))return say('Пустая клетка: нажми на галочку, у которой есть цвет');
-    {const o=ovOf(i);sel=getC(i);if(o){const f=Object.keys(CUS).find(k=>CUS[k].hex===o.hex);if(f)sel=+f}}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel));return}
+    {const o=ovOf(i);sel=getC(i);if(o){const f=Object.keys(CUS).find(k=>CUS[k].hex===o.hex&&(CUS[k].fx||null)===(o.fx||null));if(f)sel=+f}}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel));return}
   toggle(r*W+c);
 }
 
@@ -639,8 +662,8 @@ function toggle(i){
   const w=i>>>5,k=i>>>3,mask=1<<(i&31),was=get(i),wasC=getC(i);
   const gsel=sel>=100&&CUS[sel]?nearestG(CUS[sel].hex):(sel>=100?0:sel);   // что пишется в общую базу
   const wasO=ovOf(i),prevO=OV.get(i);
-  const off_=was&&(sel>=100?(wasO&&CUS[sel]&&wasO.hex===CUS[sel].hex):(wasC===sel&&!wasO));        // своя галочка — снимаем, чужого цвета — перекрашиваем
-  if(off_){words[w]&=~mask;count--;OV.delete(i)}else{if(!was)count++;words[w]|=mask;setC(i,gsel);if(sel>=100&&CUS[sel])OV.set(i,{hex:CUS[sel].hex,px:CUS[sel].px,b:gsel});else OV.delete(i)}
+  const off_=was&&(sel>=100?(wasO&&CUS[sel]&&wasO.hex===CUS[sel].hex&&(wasO.fx||null)===(CUS[sel].fx||null)):(wasC===sel&&!wasO));        // своя галочка — снимаем, чужого цвета — перекрашиваем
+  if(off_){words[w]&=~mask;count--;ovDel(i)}else{if(!was)count++;words[w]|=mask;setC(i,gsel);if(sel>=100&&CUS[sel])ovSet(i,{hex:CUS[sel].hex,px:CUS[sel].px,b:gsel,fx:CUS[sel].fx||null});else ovDel(i)}
   const nowO=OV.get(i)||null;
   stats();offDirty=true;req();
   if(!sb)return;
@@ -649,11 +672,11 @@ function toggle(i){
   sb.rpc('tap',args).then(({data,error})=>{
     const nw=dec(pendW,w),nc=dec(pendC,k);
     if(error){
-      if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);if(prevO)OV.set(i,prevO);else OV.delete(i);
+      if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);if(prevO)ovSet(i,prevO);else ovDel(i);
       const em=error.message||'';
       if(/banned/.test(em))setBan(true);else say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
     }else if(data){
-      if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b]}).then(()=>{},()=>{});
+      if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b],...(nowO.fx?{p_fx:nowO.fx.t}:{})}).then(({error:e})=>{if(e&&nowO.fx)say('Мигание не сохранилось: в базе не запущен newyear.sql')},()=>{});
       else if(prevO)sb.rpc('del_px',{p_cells:[i]}).then(()=>{},()=>{});
       if(!nw&&typeof data.w==='number')words[w]=data.w>>>0;
       if(!nc&&typeof data.c==='number')cols[k]=data.c>>>0;
@@ -732,9 +755,11 @@ async function loadTable(t,fn){
 }
 let PXSTATE='проверяю…';const DBX=new Set();
 async function loadPx(){
+  let fc=',fx';
   try{for(let from=0;;from+=1000){
-    const {data,error}=await sb.from('px').select('cell,rgb,base').order('cell').range(from,from+999);
-    if(error)throw error;data.forEach(r=>{ovPut(r.cell,r.rgb,r.base);DBX.add(r.cell)});if(data.length<1000)break}
+    let {data,error}=await sb.from('px').select('cell,rgb,base'+fc).order('cell').range(from,from+999);
+    if(error&&fc&&/fx/.test(error.message||'')){fc='';({data,error}=await sb.from('px').select('cell,rgb,base').order('cell').range(from,from+999))}
+    if(error)throw error;data.forEach(r=>{ovPut(r.cell,r.rgb,r.base,r.fx);DBX.add(r.cell)});if(data.length<1000)break}
     PXSTATE='общие оттенки работают, оттенков в базе: '+fmt(OV.size);changed();return true}catch(e){PXSTATE='НЕ РАБОТАЕТ: в Supabase не запущен shades.sql ('+String((e&&e.message)||e).slice(0,60)+')';return false}}
 async function migratePx(){                         // один раз: переносим оттенки, нарисованные в этом браузере раньше, в общую базу
   if(!LOCALOV.length)return;
@@ -754,7 +779,7 @@ async function connect(){
   ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'palette'},()=>loadPalette())
-    .on('postgres_changes',{event:'*',schema:'public',table:'px'},p=>{if(p.eventType==='DELETE'){const o=p.old&&p.old.cell;if(o!=null)OV.delete(o)}else if(p.new)ovPut(p.new.cell,p.new.rgb,p.new.base);changed()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'px'},p=>{if(p.eventType==='DELETE'){const o=p.old&&p.old.cell;if(o!=null)ovDel(o)}else if(p.new)ovPut(p.new.cell,p.new.rgb,p.new.base,p.new.fx);changed()})
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
       if(st==='SUBSCRIBED'){
@@ -892,14 +917,14 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
 let MINE={order:[],hide:[],names:{},custom:[]};
 try{const m=JSON.parse(localStorage.getItem('galochka-mypal')||'null');if(m&&typeof m==='object')MINE={order:Array.isArray(m.order)?m.order.filter(Number.isInteger):[],hide:Array.isArray(m.hide)?m.hide.filter(Number.isInteger):[],names:(m.names&&typeof m.names==='object')?m.names:{},custom:Array.isArray(m.custom)?m.custom.filter(c=>c&&Number.isInteger(c.id)&&c.id>=100&&/^#[0-9a-f]{6}$/i.test(c.hex)).slice(0,32):[]}}catch(e){}
 LOCALOV.forEach(([cell,c,b])=>{const m=MINE.custom.find(x=>x.id===c);if(m)ovPut(cell,parseInt(m.hex.slice(1),16),b)});     // пока база недоступна, свои оттенки видны хотя бы у автора
-MINE.custom.forEach(c=>{CUS[c.id]={name:String(c.name||'Мой цвет').slice(0,16),hex:c.hex.toLowerCase(),px:pxOf(c.hex.toLowerCase())}});
+MINE.custom.forEach(c=>{CUS[c.id]={name:String(c.name||'Мой цвет').slice(0,16),hex:c.hex.toLowerCase(),px:pxOf(c.hex.toLowerCase()),fx:fxOf(c.fx)}});
 function allMine(){const o=MINE.order.filter(k=>ORD.includes(k)||CUS[k]);ORD.forEach(k=>{if(!o.includes(k))o.push(k)});Object.keys(CUS).forEach(k=>{if(!o.includes(+k))o.push(+k)});return o}
 function VIS(){const v=allMine().filter(k=>!MINE.hide.includes(k));return v.length?v:ORD.slice()}
 const dn=k=>String(MINE.names[k]||(k>=100?(CUS[k]?CUS[k].name:'Цвет'):PAL[k][0])).slice(0,16);
 function palette(){
   const V=VIS();
   $('pal').style.setProperty('--n',V.length);
-  $('pal').innerHTML=V.map(k=>{const h=HX(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}"></button>`}).join('');
+  $('pal').innerHTML=V.map(k=>{const h=BG(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}"></button>`}).join('');
 }
 // убрать цвет прямо из панели: правая кнопка мыши или долгое нажатие на телефоне
 function dropColor(k){
@@ -907,7 +932,7 @@ function dropColor(k){
   const name=dn(k);
   if(k>=100){delete CUS[k]}
   const keep=VIS().filter(x=>x!==k);
-  MINE={order:allMine().filter(x=>x!==k),hide:k<100?MINE.hide.concat(k):MINE.hide.filter(x=>x!==k),names:MINE.names,custom:Object.keys(CUS).map(c=>({id:+c,name:CUS[c].name,hex:CUS[c].hex}))};
+  MINE={order:allMine().filter(x=>x!==k),hide:k<100?MINE.hide.concat(k):MINE.hide.filter(x=>x!==k),names:MINE.names,custom:Object.keys(CUS).map(c=>({id:+c,name:CUS[c].name,hex:CUS[c].hex,...(CUS[c].fx?{fx:CUS[c].fx.t}:{})}))};
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   if(sel===k)sel=keep[0];
   palette();say('Цвет «'+name+'» убран из твоей палитры (у других он остался)')}
@@ -932,9 +957,9 @@ async function loadPalette(){if(!sb)return;try{const before=ORD.length;const {da
 let clDraft=[];
 function clRender(){const L=$('cll');L.textContent='';
   clDraft.forEach((d,i)=>{const row=document.createElement('div');row.className='clr'+(d.hide?' off':'');
-    const pick=document.createElement('input');pick.type='color';pick.value=HX(d.id);pick.disabled=true;pick.setAttribute('aria-label','Цвет');
+    let pick;if(d.id>=100&&CUS[d.id]&&CUS[d.id].fx){pick=document.createElement('span');pick.className='fxs';pick.style.background=BG(d.id)}else{pick=document.createElement('input');pick.type='color';pick.value=HX(d.id);pick.disabled=true}pick.setAttribute('aria-label','Цвет');
     const nm=document.createElement('input');nm.className='n';nm.maxLength=16;nm.value=d.name;nm.placeholder='Название';nm.setAttribute('aria-label','Название цвета');
-    const hx=document.createElement('input');hx.className='h';hx.value=HX(d.id);hx.readOnly=true;hx.setAttribute('aria-label','Код цвета');
+    const hx=document.createElement('input');hx.className='h';hx.value=d.id>=100&&CUS[d.id]&&CUS[d.id].fx?FXN[CUS[d.id].fx.m]:HX(d.id);hx.readOnly=true;hx.setAttribute('aria-label','Код цвета');
     nm.oninput=()=>{d.name=nm.value};
     const up=document.createElement('button'),dn2=document.createElement('button');up.textContent='▲';dn2.textContent='▼';up.setAttribute('aria-label','Выше');dn2.setAttribute('aria-label','Ниже');
     up.onclick=()=>{if(i>0){[clDraft[i-1],clDraft[i]]=[clDraft[i],clDraft[i-1]];clRender()}};
@@ -981,7 +1006,7 @@ function saveMine(msg){
   const keep=new Set(clDraft.map(d=>d.id)),names={};
   clDraft.forEach(d=>{const t=(d.name||'').trim().slice(0,16);if(d.id>=100){if(CUS[d.id])CUS[d.id].name=t||CUS[d.id].name}else if(t&&t!==PAL[d.id][0])names[d.id]=t});
   Object.keys(CUS).forEach(k=>{if(!keep.has(+k))delete CUS[k]});
-  MINE={order:clDraft.map(d=>d.id),hide:ORD.filter(k=>!keep.has(k)),names,custom:Object.keys(CUS).map(k=>({id:+k,name:CUS[k].name,hex:CUS[k].hex}))};
+  MINE={order:clDraft.map(d=>d.id),hide:ORD.filter(k=>!keep.has(k)),names,custom:Object.keys(CUS).map(k=>({id:+k,name:CUS[k].name,hex:CUS[k].hex,...(CUS[k].fx?{fx:CUS[k].fx.t}:{})}))};
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   offDirty=true;req();
   if(!keep.has(sel))sel=VIS()[0];
@@ -1170,6 +1195,38 @@ function tick(){
 const mark=()=>$('nyb').classList.toggle('off',!snow);
 $('nyb').onclick=()=>{snow=!snow;try{localStorage.setItem('galochka-snow',snow?'1':'0')}catch(e){}mark();go();say(snow?'Снег включён':'Снег выключен')};
 mark();tick();setInterval(tick,1000);new ResizeObserver(lay).observe(sc)}
+
+// ---------- мигающие цвета: анимация и меню (открывается, если в названии нового цвета написать «илья») ----------
+if(!still)setInterval(()=>{                        // перерисовываем, только если мигающая клетка видна на экране
+  if(!FXS.size||SHOW||document.hidden||$('tl').classList.contains('show'))return;
+  for(const i of FXS){const x=(i%W-cx)*s,y=(Math.floor(i/W)-cy)*s;if(x>-s&&y>-s&&x<vw&&y<vh)return req()}},90);
+let fxC=['ff3b30','ffd60a','34c759'],fxM='fade',fxT=900,fxI=0;
+const fxNow=()=>fxOf(fxM+':'+fxT+':'+fxC.join(','));
+function fxDraw(){
+  const c=$('fxv'),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!w)return;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d'),f=fxNow(),z=20,n=Math.floor((w-12)/z),x0=(w-n*z)/2,t=Date.now();g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  for(let r=0;r<2;r++)for(let k=0;k<n;k++){const q=fxHex(f,r,k,t),x=x0+k*z+2,y=12+r*z+2,v=z-4;g.fillStyle=q;g.beginPath();g.roundRect(x,y,v,v,3.5);g.fill();
+    g.strokeStyle=inkFor(q);g.lineWidth=2;g.beginPath();g.moveTo(x+v*.2,y+v*.53);g.lineTo(x+v*.42,y+v*.74);g.lineTo(x+v*.8,y+v*.28);g.stroke()}}
+function fxPaint(){
+  const L=$('fxc');L.textContent='';
+  fxC.forEach((h,k)=>{const b=document.createElement('span'),i=document.createElement('input');i.type='color';i.value='#'+h;i.setAttribute('aria-label','Цвет '+(k+1));i.oninput=()=>{fxC[k]=i.value.slice(1).toLowerCase()};b.append(i);
+    if(fxC.length>2){const x=document.createElement('button');x.className='rm';x.textContent='✕';x.setAttribute('aria-label','Убрать цвет '+(k+1));x.onclick=()=>{fxC.splice(k,1);fxPaint()};b.append(x)}L.append(b)});
+  if(fxC.length<6){const a=document.createElement('button');a.textContent='+';a.setAttribute('aria-label','Ещё цвет');a.onclick=()=>{fxC.push(['1e6bff','ff6fb5','ffffff','af52de'][fxC.length%4]);fxPaint()};L.append(a)}
+  document.querySelectorAll('#fxm button').forEach(b=>b.classList.toggle('on',b.dataset.m===fxM));
+  document.querySelectorAll('#fxt button').forEach(b=>b.classList.toggle('on',+b.dataset.t===fxT))}
+function fxClose(){clearInterval(fxI);$('fxp').classList.remove('show')}
+$('cln').addEventListener('input',()=>{if($('cln').value.trim().toLowerCase()!=='илья')return;
+  $('cln').value='';$('cln').blur();$('fxn').value='';fxPaint();$('fxp').classList.add('show');clearInterval(fxI);fxDraw();fxI=setInterval(fxDraw,60)});
+$('fxm').onclick=e=>{const b=e.target.closest('button');if(b){fxM=b.dataset.m;fxPaint()}};
+$('fxt').onclick=e=>{const b=e.target.closest('button');if(b){fxT=+b.dataset.t;fxPaint()}};
+$('fxx').onclick=fxClose;
+$('fxy').onclick=()=>{
+  const f=fxNow(),name=$('fxn').value.trim().slice(0,16)||'Мигающий';if(!f)return say('Выбери цвета');
+  if(Object.keys(CUS).length>=32)return say('Слишком много своих цветов');
+  let id=100;while(CUS[id])id++;const hex='#'+f.c[0];
+  CUS[id]={name,hex,px:pxOf(hex),fx:f};MINE.custom.push({id,name,hex,fx:f.t});
+  try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
+  clDraft.push({id,name});sel=id;fxClose();$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;palette();say('Мигающий цвет «'+name+'» добавлен и выбран. Его мигание видят все')};
 
 colors();resize();stats();connect();
 }
