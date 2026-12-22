@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z5">
+<meta name="site-version" content="2026-12-22-z6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,6 +125,8 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 .probe{position:absolute;visibility:hidden}
 #plp{width:min(480px,calc(100vw - 24px))}.phd{display:flex;gap:8px;align-items:center}.phd h2{margin:0;flex:1;min-width:0;font:700 18px Unbounded,sans-serif;overflow-wrap:anywhere}
 #plm,#pla{display:grid;gap:8px}#plp .row{display:flex;gap:6px}#plp .row button{flex:1;padding:0 4px;white-space:nowrap}#plm button.on,#plw{background:var(--on);color:#111}#plq{width:100%}
+#plg{background:#ffd60a;color:#111}#plw{background:#fff!important;color:#1630d6!important}
+#shb{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;display:none;gap:8px;align-items:center;background:#111;color:#fff;padding:8px 8px 8px 14px;border-radius:12px;width:max-content;max-width:calc(100% - 24px)}#shb.show{display:flex}#sht{min-width:0;overflow-wrap:anywhere;font-size:14px}#sht b{color:#ffd60a}#shb button{flex:none;min-height:40px}#shx{background:var(--on);color:#111}
 #pli{margin:0}#plo{background:#ff3d7f;color:#fff}#plo.un{background:#1f8f3a}
 #pll{display:flex;flex-direction:column;gap:6px}#pll .item{width:100%;flex:none;min-height:48px;height:auto;text-align:left;font-weight:500;white-space:normal;background:#1e1e1e;color:#fff}
 #pll .item b{all:unset;font-weight:700;overflow-wrap:anywhere}#pll .item small{display:block;color:#b9c0dd;font-size:13px;margin-top:2px}
@@ -225,9 +227,10 @@ body.mini header{padding-block:8px}
     <div id="tlh"><b id="tld">Загружаю историю…</b><span id="tln" class="soft"></span></div>
     <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
+  <div id="shb"><span id="sht"></span><button id="shn">Найти</button><button id="shx">Выключить</button></div>
   <div class="panel" id="plp" role="dialog" aria-label="Игроки"><div class="phd"><button id="plk">‹ Назад</button><h2 id="plt">Игроки</h2><button id="plz" aria-label="Закрыть">✕</button></div>
     <div id="plm"><div class="row"><button data-f="online">В сети</button><button data-f="all">Все</button><button data-f="banned">Бан</button><button data-f="feed">Лента</button></div><input id="plq" placeholder="Найти по нику" aria-label="Найти по нику" autocomplete="off"></div>
-    <div id="pla"><p class="soft" id="pli"></p><div class="row"><button id="plw" class="go">Написать</button><button id="plo">Забанить</button></div></div>
+    <div id="pla"><p class="soft" id="pli"></p><div class="row"><button id="plw" class="go">Написать</button><button id="plo">Забанить</button></div><button id="plg">Показать галочки</button></div>
     <div id="pll"></div><button id="pln">Показать ещё</button></div>
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
@@ -320,7 +323,10 @@ new ResizeObserver(resize).observe(cv);
 
 // ---------- рисование ----------
 function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+let SHOW=null,showList=[];                        // показ галочек одного игрока: его — золотые, остальные серые
+const SH={gold:'#ffd60a',grey:'#6a708c',off:'#161c3f'};
 function rebuildOff(){
+  if(SHOW){const g=pxOf(SH.gold),r=pxOf(SH.grey),o=pxOf(SH.off);for(let i=0;i<N;i++)px32[i]=get(i)?(SHOW[i]?g:r):o;octx.putImageData(img,0,0);offDirty=false;return}
   for(let w=0;w<words.length;w++){const v=words[w],b=w<<5;
     if(v===0){px32.fill(pxOff,b,b+32);continue}
     for(let k=0;k<32;k++){const o=(v>>>k)&1?ovOf(b+k):null;px32[b+k]=(v>>>k)&1?(o?o.px:PX[getC(b+k)]):pxOff}}
@@ -334,6 +340,7 @@ function drawField(){
     if(offDirty)rebuildOff();
     ctx.imageSmoothingEnabled=s<1.5;
     ctx.drawImage(off,-cx*s,-cy*s,W*s,W*s);
+    if(SHOW){const z=Math.max(3,s);ctx.fillStyle=SH.gold;for(const i of showList)if(get(i))ctx.fillRect((i%W+.5-cx)*s-z/2,(Math.floor(i/W)+.5-cy)*s-z/2,z,z)}   // издалека делаем крупнее, иначе не видно
     return;
   }
   const c0=Math.max(0,Math.floor(cx)),c1=Math.min(W,Math.ceil(cx+vw/s)),r0=Math.max(0,Math.floor(cy)),r1=Math.min(W,Math.ceil(cy+vh/s));
@@ -341,8 +348,8 @@ function drawField(){
   const rect=(x,y)=>rr?ctx.roundRect(x,y,sz,sz,rr):ctx.rect(x,y,sz,sz);
   const groups=PAL.map(()=>[]),ex={};
   ctx.beginPath();
-  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=ovOf(i);if(o)(ex[o.hex]||(ex[o.hex]=[])).push(x,y);else groups[getC(i)].push(x,y)}else rect(x,y)}}
-  ctx.fillStyle=col.box;ctx.fill();
+  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=SHOW?{hex:SHOW[i]?SH.gold:SH.grey}:ovOf(i);if(o)(ex[o.hex]||(ex[o.hex]=[])).push(x,y);else groups[getC(i)].push(x,y)}else rect(x,y)}}
+  ctx.fillStyle=SHOW?SH.off:col.box;ctx.fill();
   groups.forEach((g,k)=>{if(!g.length)return;ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=PAL[k][1];ctx.fill()});
   for(const c in ex){const g=ex[c];ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=c;ctx.fill()}
   if(s>=14){
@@ -619,6 +626,7 @@ let sb=null;const pendW=new Map(),pendC=new Map();
 const inc=(m,k)=>m.set(k,(m.get(k)||0)+1),dec=(m,k)=>{const n=m.get(k)-1;n?m.set(k,n):m.delete(k);return n};
 function setC(i,c){const k=i>>>3,sh=(i&7)*4;cols[k]=(cols[k]&~(15<<sh))|(c<<sh)}
 function toggle(i){
+  if(SHOW)return say('Сначала нажми «Выключить», потом ставь галочки');
   const w=i>>>5,k=i>>>3,mask=1<<(i&31),was=get(i),wasC=getC(i);
   const gsel=sel>=100&&CUS[sel]?nearestG(CUS[sel].hex):(sel>=100?0:sel);   // что пишется в общую базу
   const wasO=ovOf(i),prevO=OV.get(i);
@@ -1096,6 +1104,22 @@ $('pln').onclick=()=>plLoad(true);
 $('plm').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){plF=b.dataset.f;plLoad()}});
 let plqT=0;$('plq').oninput=()=>{clearTimeout(plqT);plqT=setTimeout(()=>{if(plF==='online')plF='all';plLoad()},350)};
 $('plw').onclick=()=>{const x=plWho;$('plp').classList.remove('show');thread={pid:x.pid,nick:x.nick};showChat()};
+// показать галочки игрока на поле
+let shK=-1;
+function showOff(){SHOW=null;showList=[];$('shb').classList.remove('show');offDirty=true;req()}
+$('plg').onclick=async()=>{const x=plWho,b=$('plg');b.disabled=true;
+  const {data,error}=await sb.rpc('adm_cells',{p_pass:pass,p_pid:x.pid});b.disabled=false;
+  if(error){if(!keyErr(error))say(/adm_cells/.test(error.message||'')?'Сначала запусти новый players.sql в Supabase':'Не получилось загрузить');return}
+  const list=(data||[]).filter(i=>get(i));if(!list.length)return say('На поле нет галочек этого игрока');
+  SHOW=new Uint8Array(N);list.forEach(i=>{SHOW[i]=1});showList=list;shK=-1;hl=-1;
+  $('sht').textContent=x.nick+': ';const n=document.createElement('b');n.textContent=fmt(list.length);$('sht').append(n);
+  $('plp').classList.remove('show');$('shb').classList.add('show');offDirty=true;fit()};
+$('shx').onclick=()=>{showOff();$('plp').classList.add('show');plLoad()};
+$('shn').onclick=()=>{                             // по кругу: следующее место, где есть галочки игрока (не ближе 40 клеток к прошлому)
+  let k=shK;const p=showList[shK];
+  for(let t=0;t<showList.length;t++){k=(k+1)%showList.length;const i=showList[k];if(p==null||Math.max(Math.abs(i%W-p%W),Math.abs(Math.floor(i/W)-Math.floor(p/W)))>40)break}
+  shK=k;const i=showList[k];s=10;clamp();cx=i%W+.5-vw/2/s;cy=Math.floor(i/W)+.5-vh/2/s;clamp();req()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SHOW)showOff()});
 $('plo').onclick=async()=>{const b=$('plo'),x=plWho,on=!x.banned;
   if(on&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно забанить?';return}
   b.disabled=true;const {error}=await sb.rpc('adm_ban',{p_pass:pass,p_pid:x.pid,p_on:on});b.disabled=false;
