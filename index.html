@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-p">
+<meta name="site-version" content="2026-12-22-r">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,6 +50,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #rcpal button,#cdpal button{width:42px;height:42px;min-height:0;padding:0;border:3px solid rgba(255,255,255,.35);border-radius:50%;background:var(--c)}
 #rcpal button[aria-pressed=true],#cdpal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3);transform:scale(1.12)}
 #cvp{width:min(420px,calc(100vw - 24px))}#cvp h2{margin:0;font:700 18px Unbounded,sans-serif}
+#clf{display:none;gap:6px;align-items:center}#clf.show{display:flex}#clf input{min-height:44px;background:#222}#clf #clc{width:48px;padding:2px;flex:none;border-radius:10px}#clf #cln{flex:1;min-width:0}#clok{background:var(--on);color:#111}#cll .clr.off{opacity:.45}
 #cvf{display:none;gap:6px;align-items:center}#cvf.show{display:flex}#cvf input{min-height:44px;background:#222}#cvf #cvc{width:48px;padding:2px;flex:none;border-radius:10px}#cvf #cvn{flex:1;min-width:0}#cvok{background:var(--on);color:#111}
 #cvl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:auto;max-height:60vh}
 #cvl button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;background:#222}
@@ -226,7 +227,7 @@ body.mini header{padding-block:8px}
     <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
-  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Меняется у всех. Порядок ▲▼ меняет только вид палитры, рисунки на поле остаются как были.</p><div id="cll"></div><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» создаёт новый цвет, он появляется у всех, но каждый может скрыть его у себя.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="cln" maxlength="16" placeholder="Название нового цвета" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
   <div class="panel" id="cdp" role="dialog" aria-label="Удалить цвет"><span id="cdt"></span><div id="cdpal"></div><div class="row"><button id="cdy" class="red">Удалить</button><button id="cdn">Отмена</button></div></div>
   <div class="panel" id="rcp" role="dialog" aria-label="Перекрасить область"><span id="rct"></span><div id="rcpal"></div><div class="row"><button id="rcy">Перекрасить</button><button id="rcn">Отмена</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
@@ -441,7 +442,7 @@ function askClear(){
 }
 // ---------- перекраска области (только админ) ----------
 let rcColor=0;
-function rcPaint(){$('rcpal').innerHTML=ORD.map(k=>{const[n,h]=PAL[k];return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===rcColor}"></button>`}).join('')}
+function rcPaint(){$('rcpal').innerHTML=VIS().map(k=>{const h=PAL[k][1],n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===rcColor}"></button>`}).join('')}
 function rcAsk(){
   const[r0,c0,r1,c1]=selR;let n=0;for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)n+=get(r*W+c);
   if(!n){selR=null;asking=false;req();say('В этой области нет галочек');return}
@@ -812,9 +813,16 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
   if((e.key==='i'||e.key==='I'||e.key==='ш'||e.key==='Ш')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('ep').click();
   else if(e.key==='Escape'&&pip)setPip(false)});
 // ---------- палитра ----------
+// личная палитра: порядок, названия и скрытые цвета хранятся только в этом браузере и видны только тебе
+let MINE={order:[],hide:[],names:{}};
+try{const m=JSON.parse(localStorage.getItem('galochka-mypal')||'null');if(m&&typeof m==='object')MINE={order:Array.isArray(m.order)?m.order.filter(Number.isInteger):[],hide:Array.isArray(m.hide)?m.hide.filter(Number.isInteger):[],names:(m.names&&typeof m.names==='object')?m.names:{}}}catch(e){}
+function allMine(){const o=MINE.order.filter(k=>ORD.includes(k));ORD.forEach(k=>{if(!o.includes(k))o.push(k)});return o}
+function VIS(){const v=allMine().filter(k=>!MINE.hide.includes(k));return v.length?v:ORD.slice()}
+const dn=k=>String(MINE.names[k]||PAL[k][0]).slice(0,16);
 function palette(){
-  $('pal').style.setProperty('--n',ORD.length);
-  $('pal').innerHTML=ORD.map(k=>{const[n,h]=PAL[k];return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}"></button>`}).join('');
+  const V=VIS();
+  $('pal').style.setProperty('--n',V.length);
+  $('pal').innerHTML=V.map(k=>{const h=PAL[k][1],n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}"></button>`}).join('');
 }
 $('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.k;
   try{localStorage.setItem('galochka-color',sel)}catch(e){}palette()});
@@ -829,37 +837,19 @@ function applyPalette(rows){
   if(sel>=PAL.length)sel=0;offDirty=true;palette();req()}
 async function loadPalette(){if(!sb)return;try{const before=ORD.length;const {data,error}=await sb.from('palette').select('id,name,hex,ord').order('ord');
   if(!error&&data&&data.length){applyPalette(data);if(ORD.length<before){await loadTable('cw',putC);changed()}}}catch(e){}}
-let clDraft=[],cdItem=null,cdInto=0;
-function clAskDel(d){
-  if(clDraft.length<=1)return say('Нельзя удалить последний цвет');
-  if(!ORD.includes(d.id)){clDraft=clDraft.filter(x=>x!==d);clRender();return}      // новый, ещё не сохранённый цвет: просто убираем
-  let n=0;for(let i=0;i<N;i++)if(get(i)&&getC(i)===d.id)n++;
-  cdItem=d;const rest=ORD.filter(k=>k!==d.id);cdInto=rest.includes(sel)?sel:rest[0];
-  $('cdt').textContent=`Удалить цвет «${PAL[d.id][0]}»? Галочек этого цвета: ${fmt(n)}. Они станут:`;cdPaint();$('cdp').classList.add('show')}
-function cdPaint(){$('cdpal').innerHTML=ORD.filter(k=>k!==cdItem.id).map(k=>{const[n,h]=PAL[k];return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===cdInto}"></button>`}).join('')}
-$('cdpal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cdInto=+b.dataset.k;cdPaint()});
-$('cdn').onclick=()=>$('cdp').classList.remove('show');
-$('cdy').onclick=async()=>{
-  const d=cdItem;$('cdp').classList.remove('show');if(!d)return;
-  if(!sb)return say('Нет связи с базой');
-  if(pass){try{await sb.rpc('snap_now',{pass})}catch(e){}}                                 // страховка: копия поля
-  const {error}=await sb.rpc('delete_color',{pass:pass||'',color_id:d.id,into_id:cdInto});
-  if(error){if(!keyErr(error))say(/delete_color/.test(error.message||'')?'Сначала запусти обновлённый SQL для цветов (palette.sql)':'Не получилось удалить цвет');return}
-  clDraft=clDraft.filter(x=>x.id!==d.id);if(sel===d.id){sel=cdInto;try{localStorage.setItem('galochka-color',sel)}catch(e){}}
-  await loadPalette();clRender();say('Цвет удалён, его галочки стали «'+(PAL[cdInto]?PAL[cdInto][0]:'другим цветом')+'»')};
+let clDraft=[];
 function clRender(){const L=$('cll');L.textContent='';
-  clDraft.forEach((d,i)=>{const row=document.createElement('div');row.className='clr';
-    const pick=document.createElement('input');pick.type='color';pick.value=d.hex;pick.setAttribute('aria-label','Выбрать цвет');
+  clDraft.forEach((d,i)=>{const row=document.createElement('div');row.className='clr'+(d.hide?' off':'');
+    const pick=document.createElement('input');pick.type='color';pick.value=PAL[d.id][1];pick.disabled=true;pick.setAttribute('aria-label','Цвет');
     const nm=document.createElement('input');nm.className='n';nm.maxLength=16;nm.value=d.name;nm.placeholder='Название';nm.setAttribute('aria-label','Название цвета');
-    const hx=document.createElement('input');hx.className='h';hx.maxLength=7;hx.value=d.hex;hx.placeholder='#rrggbb';hx.spellcheck=false;hx.setAttribute('aria-label','Код цвета');
-    pick.oninput=()=>{d.hex=pick.value;hx.value=pick.value;hx.classList.remove('bad')};
-    hx.oninput=()=>{let v=hx.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){d.hex=v.toLowerCase();pick.value=d.hex;hx.classList.remove('bad')}else hx.classList.add('bad')};
+    const hx=document.createElement('input');hx.className='h';hx.value=PAL[d.id][1];hx.readOnly=true;hx.setAttribute('aria-label','Код цвета');
     nm.oninput=()=>{d.name=nm.value};
-    const up=document.createElement('button'),dn=document.createElement('button');up.textContent='▲';dn.textContent='▼';up.setAttribute('aria-label','Выше');dn.setAttribute('aria-label','Ниже');
+    const up=document.createElement('button'),dn2=document.createElement('button');up.textContent='▲';dn2.textContent='▼';up.setAttribute('aria-label','Выше');dn2.setAttribute('aria-label','Ниже');
     up.onclick=()=>{if(i>0){[clDraft[i-1],clDraft[i]]=[clDraft[i],clDraft[i-1]];clRender()}};
-    dn.onclick=()=>{if(i<clDraft.length-1){[clDraft[i+1],clDraft[i]]=[clDraft[i],clDraft[i+1]];clRender()}};
-    const del=document.createElement('button');del.className='del';del.textContent='✕';del.setAttribute('aria-label','Удалить цвет');del.onclick=()=>clAskDel(d);
-    row.append(pick,nm,hx,up,dn,del);L.append(row)})}
+    dn2.onclick=()=>{if(i<clDraft.length-1){[clDraft[i+1],clDraft[i]]=[clDraft[i],clDraft[i+1]];clRender()}};
+    const del=document.createElement('button');del.className='del';del.textContent=d.hide?'↩':'✕';del.setAttribute('aria-label',d.hide?'Вернуть цвет':'Убрать цвет');
+    del.onclick=()=>{if(!d.hide&&clDraft.filter(x=>!x.hide).length<=1)return say('Нельзя убрать последний цвет');d.hide=!d.hide;clRender()};
+    row.append(pick,nm,hx,up,dn2,del);L.append(row)})}
 function cvOpen(){
   const L=$('cvl');L.textContent='';
   ORD.forEach(k=>{const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');
@@ -879,17 +869,25 @@ $('cvf').addEventListener('submit',async e=>{e.preventDefault();
   $('cvn').value='';$('cvf').classList.remove('show');$('cvp').classList.remove('show');say('Добавил цвет «'+name+'»')});
 $('cl').onclick=()=>{
   if($('clp').classList.contains('show'))return $('clp').classList.remove('show');
-  clDraft=ORD.map(id=>({id,name:PAL[id][0],hex:PAL[id][1]}));clRender();$('clp').classList.add('show')};
+  clDraft=allMine().map(id=>({id,name:dn(id),hide:MINE.hide.includes(id)}));$('clf').classList.remove('show');clRender();$('clp').classList.add('show')};
 $('clx').onclick=()=>$('clp').classList.remove('show');
-$('cla').onclick=()=>{if(clDraft.length>=16)return say('Больше 16 цветов нельзя');
-  let id=0;while(clDraft.some(d=>d.id===id))id++;clDraft.push({id,name:'Новый',hex:'#808080'});clRender();$('cll').scrollTop=1e5};
-$('cls').onclick=async()=>{
-  if(!sb)return say('Нет связи с базой');
-  if(clDraft.some(d=>!/^#[0-9a-f]{6}$/i.test(d.hex)))return say('Код цвета нужен вида #ff8800');
-  const rows=clDraft.map((d,i)=>({id:d.id,name:(d.name||'').trim().slice(0,16)||'Цвет '+(d.id+1),hex:d.hex.toLowerCase(),ord:i}));
-  const {error}=await sb.rpc('set_palette',{pass:pass||'',colors:rows});
-  if(error){if(!keyErr(error))say(/set_palette|palette/.test(error.message||'')?'Сначала запусти SQL для цветов в Supabase':'Не получилось сохранить');return}
-  applyPalette(rows);$('clp').classList.remove('show');say('Палитра сохранена')};
+$('cla').onclick=()=>{if(ORD.length>=16)return say('Больше 16 цветов нельзя');$('clf').classList.toggle('show');if($('clf').classList.contains('show'))$('cln').focus()};
+$('clf').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('cln').value.trim(),hex=$('clc').value.toLowerCase();
+  if(!name)return say('Напиши название цвета');if(!sb)return say('Нет связи с базой');
+  $('clok').disabled=true;
+  const {data,error}=await sb.rpc('add_color',{p_name:name,p_hex:hex,p_pid:PID});$('clok').disabled=false;
+  if(error){const m=error.message||'';say(/full/.test(m)?'Больше 16 цветов нельзя':/add_color/.test(m)?'Сначала запусти SQL для цветов (palette.sql)':'Не получилось добавить цвет');return}
+  await loadPalette();
+  if(typeof data==='number'&&PAL[data]&&ORD.includes(data)&&!clDraft.some(d=>d.id===data)){clDraft.push({id:data,name,hide:false});sel=data;try{localStorage.setItem('galochka-color',sel)}catch(e){}}
+  $('cln').value='';$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;palette();say('Новый цвет «'+name+'» добавлен — он теперь есть у всех')});
+$('cls').onclick=()=>{
+  if(!clDraft.some(d=>!d.hide))return say('Оставь хотя бы один цвет');
+  const names={};clDraft.forEach(d=>{const t=(d.name||'').trim().slice(0,16);if(t&&t!==PAL[d.id][0])names[d.id]=t});
+  MINE={order:clDraft.map(d=>d.id),hide:clDraft.filter(d=>d.hide).map(d=>d.id),names};
+  try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
+  if(MINE.hide.includes(sel))sel=VIS()[0];
+  palette();$('clp').classList.remove('show');say('Твоя палитра сохранена')};
 
 colors();resize();stats();connect();
 }
