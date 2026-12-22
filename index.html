@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z9">
+<meta name="site-version" content="2026-12-22-za">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -143,7 +143,7 @@ body.txt #txp{display:flex}body.txt #zoom,body.txt #pos{display:none}#txi{font:1
 #plp{width:min(480px,calc(100vw - 24px))}.phd{display:flex;gap:8px;align-items:center}.phd h2{margin:0;flex:1;min-width:0;font:700 18px Unbounded,sans-serif;overflow-wrap:anywhere}
 #plm,#pla{display:grid;gap:8px}#plp .row{display:flex;gap:6px}#plp .row button{flex:1;padding:0 4px;white-space:nowrap}#plm button.on,#plw{background:var(--on);color:#111}#plq{width:100%}
 #plg{background:#ffd60a;color:#111}#plw{background:#fff!important;color:#1630d6!important}
-#shb{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;display:none;gap:8px;align-items:center;background:#111;color:#fff;padding:8px 8px 8px 14px;border-radius:12px;width:max-content;max-width:calc(100% - 24px)}#shb.show{display:flex}#sht{min-width:0;overflow-wrap:anywhere;font-size:14px}#sht b{color:#ffd60a}#shb button{flex:none;min-height:40px}#shx{background:var(--on);color:#111}
+#shb{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;display:none;gap:8px;align-items:center;background:#111;color:#fff;padding:8px 8px 8px 14px;border-radius:12px;width:max-content;max-width:calc(100% - 24px)}#shb.show{display:flex;flex-wrap:wrap;justify-content:center}#shg,#shr{background:#222;color:#ffd60a;border:2px solid #ffd60a}#shr{color:#ff8a96;border-color:#ff3b4e}#shg[aria-pressed=false],#shr[aria-pressed=false]{opacity:.45;border-style:dashed}#sht{min-width:0;overflow-wrap:anywhere;font-size:14px}#sht b{color:#ffd60a}#shb button{flex:none;min-height:40px}#shx{background:var(--on);color:#111}
 #pli{margin:0}#plo{background:#ff3d7f;color:#fff}#plo.un{background:#1f8f3a}
 #pll{display:flex;flex-direction:column;gap:6px}#pll .item{width:100%;flex:none;min-height:48px;height:auto;text-align:left;font-weight:500;white-space:normal;background:#1e1e1e;color:#fff}
 #pll .item b{all:unset;font-weight:700;overflow-wrap:anywhere}#pll .item small{display:block;color:#b9c0dd;font-size:13px;margin-top:2px}
@@ -246,7 +246,7 @@ body.mini header{padding-block:8px}
     <div id="tlh"><b id="tld">Загружаю историю…</b><span id="tln" class="soft"></span></div>
     <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
-  <div id="shb"><span id="sht"></span><button id="shn">Найти</button><button id="shx">Выключить</button></div>
+  <div id="shb"><span id="sht"></span><button id="shg" aria-pressed="true"></button><button id="shr" aria-pressed="true"></button><button id="shn">Найти</button><button id="shx">Выключить</button></div>
   <div id="txp" role="dialog" aria-label="Написать текст галочками"><textarea id="txi" rows="2" maxlength="200" placeholder="Напиши текст…" aria-label="Текст"></textarea>
     <div class="fxg" id="txz"><button data-z="1">Мелко</button><button data-z="2">Средне</button><button data-z="3">Крупно</button><button data-z="5">Огромно</button></div>
     <p class="soft" id="txh"></p><div class="fxg"><button id="txy">Написать</button><button id="txu">Отменить</button><button id="txx">Закрыть</button></div></div>
@@ -362,10 +362,11 @@ new ResizeObserver(resize).observe(cv);
 // ---------- рисование ----------
 function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 let TX=null;                                     // текст, который админ сейчас примеряет: {r,c,h,w,cells:[[строка,столбец]…]}
-let SHOW=null,showList=[];                        // показ галочек одного игрока: его — золотые, остальные серые
-const SH={gold:'#ffd60a',grey:'#6a708c',off:'#161c3f'};
+let SHOW=null,showList=[],showG=true,showR=true;     // SHOW[клетка]: 1 — поставил, 2 — убрал
+const shAt=i=>{const k=SHOW[i];return k===2?(showR?SH.del:''):k===1&&showG&&get(i)?SH.gold:''};                        // показ галочек одного игрока: его — золотые, остальные серые
+const SH={gold:'#ffd60a',del:'#ff3b4e',grey:'#6a708c',off:'#161c3f'};
 function rebuildOff(){
-  if(SHOW){const g=pxOf(SH.gold),r=pxOf(SH.grey),o=pxOf(SH.off);for(let i=0;i<N;i++)px32[i]=get(i)?(SHOW[i]?g:r):o;octx.putImageData(img,0,0);offDirty=false;return}
+  if(SHOW){const r=pxOf(SH.grey),o=pxOf(SH.off);for(let i=0;i<N;i++){const h=SHOW[i]&&shAt(i);px32[i]=h?pxOf(h):get(i)?r:o}octx.putImageData(img,0,0);offDirty=false;return}
   for(let w=0;w<words.length;w++){const v=words[w],b=w<<5;
     if(v===0){px32.fill(pxOff,b,b+32);continue}
     for(let k=0;k<32;k++){const o=(v>>>k)&1?ovOf(b+k):null;px32[b+k]=(v>>>k)&1?(o?o.px:PX[getC(b+k)]):pxOff}}
@@ -380,7 +381,7 @@ function drawField(){
     ctx.imageSmoothingEnabled=s<1.5;
     ctx.drawImage(off,-cx*s,-cy*s,W*s,W*s);
     if(FXS.size&&!SHOW&&!still){const t=Date.now(),z=s<1.5?s:s+.4;for(const i of FXS){const r=Math.floor(i/W),c=i%W,x=(c-cx)*s,y=(r-cy)*s;if(x<-s||y<-s||x>vw||y>vh)continue;const o=ovOf(i);if(o&&o.fx){ctx.fillStyle=fxHex(o.fx,r,c,t);ctx.fillRect(x,y,z,z)}}}
-    if(SHOW){const z=Math.max(3,s);ctx.fillStyle=SH.gold;for(const i of showList)if(get(i))ctx.fillRect((i%W+.5-cx)*s-z/2,(Math.floor(i/W)+.5-cy)*s-z/2,z,z)}   // издалека делаем крупнее, иначе не видно
+    if(SHOW){const z=Math.max(3,s);for(const i of showList){const h=shAt(i);if(!h)continue;ctx.fillStyle=h;ctx.fillRect((i%W+.5-cx)*s-z/2,(Math.floor(i/W)+.5-cy)*s-z/2,z,z)}}   // издалека делаем крупнее, иначе не видно
     return;
   }
   const c0=Math.max(0,Math.floor(cx)),c1=Math.min(W,Math.ceil(cx+vw/s)),r0=Math.max(0,Math.floor(cy)),r1=Math.min(W,Math.ceil(cy+vh/s));
@@ -388,7 +389,7 @@ function drawField(){
   const rect=(x,y)=>rr?ctx.roundRect(x,y,sz,sz,rr):ctx.rect(x,y,sz,sz);
   const groups=PAL.map(()=>[]),ex={},now=Date.now();
   ctx.beginPath();
-  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=SHOW?{hex:SHOW[i]?SH.gold:SH.grey}:ovOf(i);if(o){let h=o.hex;if(o.fx&&!still)h=fxHex(o.fx,r,c,now);(ex[h]||(ex[h]=[])).push(x,y)}else groups[getC(i)].push(x,y)}else rect(x,y)}}
+  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;const sh=SHOW&&SHOW[i]?shAt(i):'';if(sh||get(i)){const o=SHOW?{hex:sh||SH.grey}:ovOf(i);if(o){let h=o.hex;if(o.fx&&!still)h=fxHex(o.fx,r,c,now);(ex[h]||(ex[h]=[])).push(x,y)}else groups[getC(i)].push(x,y)}else rect(x,y)}}
   ctx.fillStyle=SHOW?SH.off:col.box;ctx.fill();
   groups.forEach((g,k)=>{if(!g.length)return;ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=PAL[k][1];ctx.fill()});
   for(const c in ex){const g=ex[c];ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=c;ctx.fill()}
@@ -398,7 +399,8 @@ function drawField(){
       ctx.beginPath();
       groups.forEach((g,k)=>{if(PAL[k][2]!==ink)return;for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];
         ctx.moveTo(x+sz*.2,y+sz*.53);ctx.lineTo(x+sz*.42,y+sz*.74);ctx.lineTo(x+sz*.8,y+sz*.28)}});
-      for(const c in ex){if(inkFor(c)!==ink)continue;const g=ex[c];for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];
+      for(const c in ex){if(SHOW&&c===SH.del){if(ink!=='#fff')continue;const g=ex[c];for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];ctx.moveTo(x+sz*.27,y+sz*.27);ctx.lineTo(x+sz*.73,y+sz*.73);ctx.moveTo(x+sz*.73,y+sz*.27);ctx.lineTo(x+sz*.27,y+sz*.73)}continue}
+        if(inkFor(c)!==ink)continue;const g=ex[c];for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];
         ctx.moveTo(x+sz*.2,y+sz*.53);ctx.lineTo(x+sz*.42,y+sz*.74);ctx.lineTo(x+sz*.8,y+sz*.28)}}
       ctx.strokeStyle=ink;ctx.stroke();
     }
@@ -1158,17 +1160,23 @@ $('plw').onclick=()=>{const x=plWho;$('plp').classList.remove('show');thread={pi
 let shK=-1;
 function showOff(){SHOW=null;showList=[];$('shb').classList.remove('show');offDirty=true;req()}
 $('plg').onclick=async()=>{const x=plWho,b=$('plg');b.disabled=true;
-  const {data,error}=await sb.rpc('adm_cells',{p_pass:pass,p_pid:x.pid});b.disabled=false;
-  if(error){if(!keyErr(error))say(/adm_cells/.test(error.message||'')?'Сначала запусти новый players.sql в Supabase':'Не получилось загрузить');return}
-  const list=(data||[]).filter(i=>get(i));if(!list.length)return say('На поле нет галочек этого игрока');
-  SHOW=new Uint8Array(N);list.forEach(i=>{SHOW[i]=1});showList=list;shK=-1;hl=-1;
-  $('sht').textContent=x.nick+': ';const n=document.createElement('b');n.textContent=fmt(list.length);$('sht').append(n);
-  $('plp').classList.remove('show');$('shb').classList.add('show');offDirty=true;fit()};
+  const [a,d]=await Promise.all([sb.rpc('adm_cells',{p_pass:pass,p_pid:x.pid}),sb.rpc('adm_removed',{p_pass:pass,p_pid:x.pid})]);b.disabled=false;
+  if(a.error){if(!keyErr(a.error))say(/adm_cells/.test(a.error.message||'')?'Сначала запусти players.sql в Supabase':'Не получилось загрузить');return}
+  const put=(a.data||[]).filter(i=>get(i)),del=d.error?[]:d.data||[];
+  if(!put.length&&!del.length)return say('Этот игрок ничего не ставил и не убирал');
+  SHOW=new Uint8Array(N);put.forEach(i=>{SHOW[i]=1});del.forEach(i=>{SHOW[i]=2});showList=put.concat(del);shK=-1;hl=-1;showG=showR=true;
+  $('sht').textContent=x.nick;$('shg').textContent='Поставил: '+fmt(put.length);$('shr').textContent='Убрал: '+fmt(del.length);shPaint();
+  $('plp').classList.remove('show');$('shb').classList.add('show');offDirty=true;fit();
+  if(d.error)say(/adm_removed/.test(d.error.message||'')?'Чтобы видеть убранные, запусти removed.sql в Supabase':'Убранные не загрузились')};
+function shPaint(){$('shg').setAttribute('aria-pressed',showG);$('shr').setAttribute('aria-pressed',showR);offDirty=true;req()}
+$('shg').onclick=()=>{showG=!showG;shK=-1;shPaint()};
+$('shr').onclick=()=>{showR=!showR;shK=-1;shPaint()};
 $('shx').onclick=()=>{showOff();$('plp').classList.add('show');plLoad()};
-$('shn').onclick=()=>{                             // по кругу: следующее место, где есть галочки игрока (не ближе 40 клеток к прошлому)
-  let k=shK;const p=showList[shK];
-  for(let t=0;t<showList.length;t++){k=(k+1)%showList.length;const i=showList[k];if(p==null||Math.max(Math.abs(i%W-p%W),Math.abs(Math.floor(i/W)-Math.floor(p/W)))>40)break}
-  shK=k;const i=showList[k];s=10;clamp();cx=i%W+.5-vw/2/s;cy=Math.floor(i/W)+.5-vh/2/s;clamp();req()};
+$('shn').onclick=()=>{                             // по кругу: следующее место с галочками игрока (не ближе 40 клеток к прошлому)
+  const L=showList.filter(i=>shAt(i));if(!L.length)return say('Нечего показывать');
+  let k=shK<0?-1:shK%L.length;const p=k<0?null:L[k];
+  for(let t=0;t<L.length;t++){k=(k+1)%L.length;const i=L[k];if(p==null||Math.max(Math.abs(i%W-p%W),Math.abs(Math.floor(i/W)-Math.floor(p/W)))>40)break}
+  shK=k;const i=L[k];s=16;clamp();cx=i%W+.5-vw/2/s;cy=Math.floor(i/W)+.5-vh/2/s;clamp();req()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&SHOW)showOff()});
 $('plo').onclick=async()=>{const b=$('plo'),x=plWho,on=!x.banned;
   if(on&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно забанить?';return}
