@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-zc">
+<meta name="site-version" content="2026-12-22-zd">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -124,11 +124,12 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
 /* квест */
+.ql{font:800 13px Manrope,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
 #qp{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(5,10,45,.6);padding:16px}#qp.show{display:flex}
 #qp>div{background:#111;color:#fff;border:3px solid #ffd60a;border-radius:18px;padding:20px;width:min(380px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;text-align:center}
 #qp h2{margin:0;font:800 21px/1.2 Unbounded,sans-serif;color:#ffd60a}#qp p{margin:0;font-size:16px;line-height:1.45;white-space:pre-line}#qk{background:var(--on);color:#111}#qr{display:none;background:#222;color:#fff}
 #qd{display:flex;gap:6px;justify-content:center}#qd i{width:28px;height:8px;border-radius:4px;background:#333}#qd i.on{background:#ffd60a}
-#qb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#111;color:#fff;padding:12px;border-radius:14px;width:max-content;max-width:calc(100% - 24px)}#qb.show{display:flex}#qy{background:var(--on);color:#111}
+
 #txp{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));z-index:2;display:none;flex-direction:column;gap:8px;background:#111;color:#fff;padding:12px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 body.txt #txp{display:flex}body.txt #zoom,body.txt #pos{display:none}#txi{font:16px Manrope,sans-serif;border:0;border-radius:10px;padding:10px;background:#222;color:#fff;resize:none}
 #txp .soft{margin:0;font-size:13px}#txz button.on,#txy{background:var(--on);color:#111}#txy.sure{background:#ff3d7f;color:#fff}#txu{display:none}#txb.on{background:var(--on);color:#111}body.txt #cv{cursor:move}
@@ -254,7 +255,6 @@ body.mini header{padding-block:8px}
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
   <div id="shb"><span id="sht"></span><button id="shg" aria-pressed="true"></button><button id="shr" aria-pressed="true"></button><button id="shn">Найти</button><button id="shx">Выключить</button></div>
   <div id="qp" role="dialog" aria-modal="true" aria-labelledby="qh"><div><div id="qd" aria-hidden="true"></div><h2 id="qh"></h2><p id="qt"></p><button id="qk">Понятно</button><button id="qr">Пройти заново (админ)</button></div></div>
-  <div id="qb"><span>Поставить здесь? Это только один раз</span><button id="qy">Поставить</button><button id="qc">Другие цвета</button></div>
   <div id="txp" role="dialog" aria-label="Написать текст галочками"><textarea id="txi" rows="2" maxlength="200" placeholder="Напиши текст…" aria-label="Текст"></textarea>
     <div class="fxg" id="txz"><button data-z="1">Мелко</button><button data-z="2">Средне</button><button data-z="3">Крупно</button><button data-z="5">Огромно</button></div>
     <p class="soft" id="txh"></p><div class="fxg"><button id="txy">Написать</button><button id="txu">Отменить</button><button id="txx">Закрыть</button></div></div>
@@ -369,7 +369,7 @@ new ResizeObserver(resize).observe(cv);
 
 // ---------- рисование ----------
 function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
-let Q=null,qPick=null;                           // секретный квест: Q — на каком шаге, qPick — приз, который ещё не поставлен
+const QC=999;let Q=null;                          // секретный квест: на каком шаге; QC — номер призового цвета в палитре
 let TX=null;                                     // текст, который админ сейчас примеряет: {r,c,h,w,cells:[[строка,столбец]…]}
 let SHOW=null,showList=[],showG=true,showR=true;     // SHOW[клетка]: 1 — поставил, 2 — убрал
 const shAt=i=>{const k=SHOW[i];return k===2?(showR?SH.del:''):k===1&&showG&&get(i)?SH.gold:''};                        // показ галочек одного игрока: его — золотые, остальные серые
@@ -443,8 +443,6 @@ function draw(){
   }
   if(Q&&Q.spot!=null){ctx.setTransform(dpr,0,0,dpr,0,0);const on=still||Date.now()%1000<500,z=Math.max(5,s),g=s>=BOX?s*.1:0,mx=(Q.spot%W+1.5-cx)*s,my=(Math.floor(Q.spot/W)+1.5-cy)*s;   // красные 3 на 3 видит только этот игрок
     ctx.fillStyle=on?'#ff2030':'#7a0d18';for(let r=-1;r<2;r++)for(let c=-1;c<2;c++)ctx.fillRect(mx+(c-.5)*z+g,my+(r-.5)*z+g,z-2*g,z-2*g)}
-  if(qPick&&qPick.at!=null){ctx.setTransform(dpr,0,0,dpr,0,0);const r=Math.floor(qPick.at/W),c=qPick.at%W,z=Math.max(8,s),x=(c+.5-cx)*s-z/2,y=(r+.5-cy)*s-z/2;
-    ctx.fillStyle=still?'#'+qPick.f.c[0]:fxHex(qPick.f,r,c,Date.now());ctx.fillRect(x+1,y+1,z-2,z-2);ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(x-2,y-2,z+4,z+4);ctx.setLineDash([])}
   if(TX&&TX.cells.length){ctx.setTransform(dpr,0,0,dpr,0,0);
     const fx=sel>=100&&CUS[sel]&&CUS[sel].fx,t=Date.now(),g=s>=BOX?Math.max(1,s*.1):0,hx=HX(sel),x0=(TX.c-cx)*s,y0=(TX.r-cy)*s;
     ctx.fillStyle='rgba(20,30,110,.12)';ctx.fillRect(x0-6,y0-6,TX.w*s+12,TX.h*s+12);ctx.fillStyle=hx;
@@ -673,7 +671,6 @@ function clickAt(x,y){
   const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
   if(c<0||c>=W||r<0||r>=W)return;
   if(TX)return txMove(r-(TX.h>>1),c-(TX.w>>1));
-  if(qPick&&s>=BOX&&!pip)return qGhost(r*W+c);
   if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
   if(r*W+c===goldCell)return claimGold(goldCell);
   if(!pip&&Q&&(qBtn(r*W+c)||qRed(r*W+c)))return say(qRed(r*W+c)?'Нажми сюда пипеткой':'Эта кнопка нажимается пипеткой 🤫');
@@ -696,24 +693,26 @@ const inc=(m,k)=>m.set(k,(m.get(k)||0)+1),dec=(m,k)=>{const n=m.get(k)-1;n?m.set
 function setC(i,c){const k=i>>>3,sh=(i&7)*4;cols[k]=(cols[k]&~(15<<sh))|(c<<sh)}
 function toggle(i){
   if(SHOW)return say('Сначала нажми «Выключить», потом ставь галочки');
-  const w=i>>>5,k=i>>>3,mask=1<<(i&31),was=get(i),wasC=getC(i);
+  const w=i>>>5,k=i>>>3,mask=1<<(i&31),was=get(i),wasC=getC(i),qc=sel===QC&&!!CUS[QC];
   const gsel=sel>=100&&CUS[sel]?nearestG(CUS[sel].hex):(sel>=100?0:sel);   // что пишется в общую базу
   const wasO=ovOf(i),prevO=OV.get(i);
   const off_=was&&(sel>=100?(wasO&&CUS[sel]&&wasO.hex===CUS[sel].hex&&(wasO.fx||null)===(CUS[sel].fx||null)):(wasC===sel&&!wasO));        // своя галочка — снимаем, чужого цвета — перекрашиваем
+  const qu=qc&&!off_;if(qu){if(!sb)return say('Нет связи с базой');if(Q.left<=0)return say('На сегодня всё: 25 из 25. Завтра будут новые');Q.left--;palette()}     // призовой цвет: 25 в день
   if(off_){words[w]&=~mask;count--;ovDel(i)}else{if(!was)count++;words[w]|=mask;setC(i,gsel);if(sel>=100&&CUS[sel])ovSet(i,{hex:CUS[sel].hex,px:CUS[sel].px,b:gsel,fx:CUS[sel].fx||null});else ovDel(i)}
   const nowO=OV.get(i)||null;
   stats();offDirty=true;req();
   if(!sb)return;
   inc(pendW,w);inc(pendC,k);
-  const args={cell:i,color:gsel,pid:PID};if(pass)args.pass=pass;
-  sb.rpc('tap',args).then(({data,error})=>{
+  const args={cell:i,color:off_?wasC:gsel,pid:PID};if(pass)args.pass=pass;
+  (qu?sb.rpc('quest_use',{p_pid:PID,p_cell:i,p_base:gsel}):sb.rpc('tap',args)).then(({data,error})=>{
     const nw=dec(pendW,w),nc=dec(pendC,k);
     if(error){
       if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);if(prevO)ovSet(i,prevO);else ovDel(i);
-      const em=error.message||'';
-      if(/banned/.test(em))setBan(true);else say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
+      const em=error.message||'';if(qu){Q.left=/limit/.test(em)?0:Q.left+1;palette()}
+      if(qu&&/limit/.test(em))say('На сегодня всё: 25 из 25. Завтра будут новые');else if(/banned/.test(em))setBan(true);else say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
     }else if(data){
-      if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b],...(nowO.fx?{p_fx:nowO.fx.t}:{})}).then(({error:e})=>{if(e&&nowO.fx)say('Мигание не сохранилось: в базе не запущен newyear.sql')},()=>{});
+      if(qu){if(data.left===5||data.left===0)say(data.left?'Осталось 5 пульсирующих на сегодня':'Это была последняя на сегодня. Завтра будет ещё 25')}
+      else if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b],...(nowO.fx?{p_fx:nowO.fx.t}:{})}).then(({error:e})=>{if(e&&nowO.fx)say('Мигание не сохранилось: в базе не запущен newyear.sql')},()=>{});
       else if(prevO)sb.rpc('del_px',{p_cells:[i]}).then(()=>{},()=>{});
       if(!nw&&typeof data.w==='number')words[w]=data.w>>>0;
       if(!nc&&typeof data.c==='number')cols[k]=data.c>>>0;
@@ -961,15 +960,15 @@ const dn=k=>String(MINE.names[k]||(k>=100?(CUS[k]?CUS[k].name:'Цвет'):PAL[k]
 function palette(){
   const V=VIS();
   $('pal').style.setProperty('--n',V.length);
-  $('pal').innerHTML=V.map(k=>{const h=BG(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}"></button>`}).join('');
+  $('pal').innerHTML=V.map(k=>{const h=BG(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}">${k===QC&&Q?`<b class="ql">${Q.left}</b>`:''}</button>`}).join('');
 }
 // убрать цвет прямо из панели: правая кнопка мыши или долгое нажатие на телефоне
 function dropColor(k){
   if(VIS().length<=1)return say('Нельзя убрать последний цвет');
   const name=dn(k);
-  if(k>=100){delete CUS[k]}
+  if(k>=100&&k!==QC){delete CUS[k]}
   const keep=VIS().filter(x=>x!==k);
-  MINE={order:allMine().filter(x=>x!==k),hide:k<100?MINE.hide.concat(k):MINE.hide.filter(x=>x!==k),names:MINE.names,custom:Object.keys(CUS).map(c=>({id:+c,name:CUS[c].name,hex:CUS[c].hex,...(CUS[c].fx?{fx:CUS[c].fx.t}:{})}))};
+  MINE={order:allMine().filter(x=>x!==k),hide:k<100||k===QC?MINE.hide.concat(k):MINE.hide.filter(x=>x!==k),names:MINE.names,custom:Object.keys(CUS).filter(q=>+q!==QC).map(c=>({id:+c,name:CUS[c].name,hex:CUS[c].hex,...(CUS[c].fx?{fx:CUS[c].fx.t}:{})}))};
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   if(sel===k)sel=keep[0];
   palette();say('Цвет «'+name+'» убран из твоей палитры (у других он остался)')}
@@ -1041,9 +1040,9 @@ $('clf').addEventListener('submit',e=>{e.preventDefault();
 function saveMine(msg){
   if(!clDraft.length)return;
   const keep=new Set(clDraft.map(d=>d.id)),names={};
-  clDraft.forEach(d=>{const t=(d.name||'').trim().slice(0,16);if(d.id>=100){if(CUS[d.id])CUS[d.id].name=t||CUS[d.id].name}else if(t&&t!==PAL[d.id][0])names[d.id]=t});
-  Object.keys(CUS).forEach(k=>{if(!keep.has(+k))delete CUS[k]});
-  MINE={order:clDraft.map(d=>d.id),hide:ORD.filter(k=>!keep.has(k)),names,custom:Object.keys(CUS).map(k=>({id:+k,name:CUS[k].name,hex:CUS[k].hex,...(CUS[k].fx?{fx:CUS[k].fx.t}:{})}))};
+  clDraft.forEach(d=>{const t=(d.name||'').trim().slice(0,16);if(d.id===QC){if(t&&t!=='Пульсар')names[QC]=t}else if(d.id>=100){if(CUS[d.id])CUS[d.id].name=t||CUS[d.id].name}else if(t&&t!==PAL[d.id][0])names[d.id]=t});
+  Object.keys(CUS).forEach(k=>{if(!keep.has(+k)&&+k!==QC)delete CUS[k]});
+  MINE={order:clDraft.map(d=>d.id),hide:ORD.concat(CUS[QC]?[QC]:MINE.hide.includes(QC)?[QC]:[]).filter(k=>!keep.has(k)),names,custom:Object.keys(CUS).filter(q=>+q!==QC).map(k=>({id:+k,name:CUS[k].name,hex:CUS[k].hex,...(CUS[k].fx?{fx:CUS[k].fx.t}:{})}))};
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   offDirty=true;req();
   if(!keep.has(sel))sel=VIS()[0];
@@ -1327,7 +1326,11 @@ try{qSeen=localStorage.getItem('galochka-quest')||''}catch(e){}
 function qMark(v){qSeen=v;try{localStorage.setItem('galochka-quest',v)}catch(e){}}
 const qBtn=i=>{const b=Q&&Q.btn;if(!b||b[0]==null)return false;const r=Math.floor(i/W),c=i%W;return r>=b[0]&&r<b[0]+b[2]&&c>=b[1]&&c<b[1]+b[3]};
 const qRed=i=>{if(!Q||Q.spot==null)return false;const r=Math.floor(i/W)-Math.floor(Q.spot/W),c=i%W-Q.spot%W;return r>=0&&r<3&&c>=0&&c<3};
-async function qLoad(){const {data,error}=await sb.rpc('quest_tap',{p_pid:PID,p_cell:null});if(!error&&data){Q=data;req()}}
+async function qLoad(){const {data,error}=await sb.rpc('quest_tap',{p_pid:PID,p_cell:null});if(!error&&data){Q=data;qColor();req()}}
+function qColor(){                                 // призовой цвет в палитре; сам цвет и счётчик хранит база
+  const f=Q&&fxOf(Q.fx);if(f)CUS[QC]={name:'Пульсар',hex:'#'+f.c[0],px:pxOf('#'+f.c[0]),fx:f};else{delete CUS[QC];if(sel===QC)sel=VIS()[0]}palette()}
+function qTake(){if(!CUS[QC])return;if(MINE.hide.includes(QC)){MINE.hide=MINE.hide.filter(k=>k!==QC);try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}}sel=QC;setPip(false);palette()}
+setInterval(()=>{if(sb&&Q&&Q.fx&&!document.hidden)qLoad()},6e5);
 function qShow(h,t,n,then,btn){                     // n — сколько частей пути пройдено (из 4)
   $('qh').textContent=h;$('qt').textContent=t;$('qk').textContent=btn||'Понятно';$('qr').style.display=pass&&Q&&Q.step==='done'?'block':'none';
   $('qd').innerHTML=[1,2,3,4].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('');qThen=then||null;$('qp').classList.add('show');$('qk').focus()}
@@ -1336,8 +1339,8 @@ function qStep(){
   if(st==='top')qShow('Секретный квест','Нажми пипеткой по порядку все рисунки из «Топ-3»: первое место, второе, третье.\nПерепутаешь — начинай сначала.'+(Q.k?'\n\nУже нажато: '+Q.k+' из '+Q.n:''),0);
   else if(st==='rainbow')qShow('Все рисунки найдены!','Теперь нажми пипеткой на любую радужную галочку: она мигает тремя цветами или больше.',2);
   else if(st==='red')qShow('Осталось чуть-чуть!','Где-то на поле появились 9 мигающих красных галочек, 3 на 3. Видишь их только ты.\nОтдали поле, найди их и нажми пипеткой.',3);
-  else if(st==='prize')qShow('Ты прошёл квест!','Приз — одна пульсирующая галочка. Выбери цвета и поставь её где хочешь.\nПоставить можно только один раз!',4,qOpenMenu,'Выбрать цвета');
-  else if(st==='done')qShow('Квест пройден','Ты уже поставил свою пульсирующую галочку. Второй раз не получится.',4)}
+  else if(st==='prize')qShow('Ты прошёл квест!','Приз — твой пульсирующий цвет. Он останется в палитре навсегда, им можно ставить 25 галочек в день.\nВыбрать цвета можно только один раз!',4,qOpenMenu,'Выбрать цвета');
+  else if(st==='done')qShow('Квест пройден','Твой пульсирующий цвет уже в палитре. На сегодня осталось: '+Q.left+' из 25.\nПройти квест второй раз не получится.',4,qTake,'Взять цвет')}
 async function qTap(i){
   if(qBusy)return;if(Q.step&&Q.step!=='done'&&qSeen!==Q.step)return qStep();     // сначала прочитай окно, потом нажимай
   qBusy=true;const {data,error}=await sb.rpc('quest_tap',{p_pid:PID,p_cell:i});qBusy=false;
@@ -1349,21 +1352,20 @@ async function qTap(i){
   if(data.ev==='wrong')return qShow('Не по порядку!','Начинай сначала: первое место, второе, третье.'+(data.k?'\n\nПервое место засчитано, теперь второе.':'')+'\nПорядок смотри в «Топ-3».',0);
   if(was==='red')return say('Это не они. Ищи красные 3 на 3');
   pipAt(i)}
-function fxMode(){$('fxn').style.display=qMenu?'none':'';$('fxy').textContent=qMenu?'Выбрать место':'Добавить цвет';$('fxp').querySelector('h2').textContent=qMenu?'Твоя пульсирующая галочка':'Мигающий цвет'}
-function qOpenMenu(){setPip(false);document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));$('qb').classList.remove('show');qPick=null;qMenu=true;fxMode();fxPaint();$('fxp').classList.add('show');clearInterval(fxI);fxDraw();fxI=setInterval(fxDraw,60);req()}
-function qChosen(){const f=fxNow();if(!f)return say('Выбери цвета');fxClose();qMenu=false;fxMode();qPick={f,at:null};if(SHOW)showOff();say('Нажми на клетку, куда поставить')}
-function qGhost(i){if(qBtn(i))return say('Сюда нельзя, выбери другое место');qPick.at=i;$('qb').classList.add('show');req()}
+function fxMode(){$('fxn').style.display=qMenu?'none':'';$('fxy').textContent=qMenu?'Взять этот цвет':'Добавить цвет';$('fxp').querySelector('h2').textContent=qMenu?'Твой пульсирующий цвет':'Мигающий цвет'}
+function qOpenMenu(){setPip(false);document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));qMenu=true;qSure='';fxMode();fxPaint();$('fxp').classList.add('show');clearInterval(fxI);fxDraw();fxI=setInterval(fxDraw,60);req()}
+let qSure='';
+async function qChosen(){
+  const f=fxNow();if(!f||qBusy)return;
+  if(qSure!==f.t){qSure=f.t;$('fxy').textContent='Точно? Потом не поменять';return}
+  qBusy=true;const {error}=await sb.rpc('quest_pick',{p_pid:PID,p_fx:f.t});qBusy=false;
+  if(error&&!/no prize/.test(error.message||'')){qSure='';fxMode();return say(/quest_pick/.test(error.message||'')?'Сначала запусти новый quest.sql в Supabase':'Не получилось, попробуй ещё раз')}
+  fxClose();qMenu=false;fxMode();await qLoad();qTake();
+  qShow('Цвет твой!','Он уже выбран в палитре, цифра на нём — сколько галочек осталось на сегодня.\nКаждый день будет новых 25. Рисуй!',4)}
 $('qk').onclick=()=>{$('qp').classList.remove('show');if(qRead){qMark(qRead);qRead=''}const f=qThen;qThen=null;if(f)f()};
-$('qc').onclick=qOpenMenu;
-$('qy').onclick=async()=>{
-  if(!qPick||qPick.at==null||qBusy)return;const i=qPick.at,f=qPick.f,b=nearestG('#'+f.c[0]);qBusy=true;$('qy').disabled=true;
-  const {data,error}=await sb.rpc('quest_prize',{p_pid:PID,p_cell:i,p_base:b,p_fx:f.t});qBusy=false;$('qy').disabled=false;
-  if(error&&!/no prize/.test(error.message||''))return say(/banned/.test(error.message||'')?'Админ тебя забанил':'Не получилось, попробуй ещё раз');
-  qPick=null;$('qb').classList.remove('show');Q.step='done';if(error){req();return qStep()}
-  words[i>>>5]=data.w>>>0;cols[i>>>3]=data.c>>>0;ovPut(i,parseInt(f.c[0],16),b,f.t);changed();qShow('Готово!','Твоя пульсирующая галочка стоит, её видят все. № '+fmt(i+1),4)};
 $('qr').onclick=async()=>{const {error}=await sb.rpc('quest_reset',{p_pass:pass,p_pid:PID});if(error)return keyErr(error)||say('Не получилось');$('qp').classList.remove('show');qMark('');await qLoad();say('Квест сброшен: нажми кнопку пипеткой')};
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('qp').classList.remove('show');qRead=''}});
-if(!still)setInterval(()=>{if(((Q&&Q.spot!=null)||(qPick&&qPick.at!=null))&&!document.hidden)req()},120);
+if(!still)setInterval(()=>{if(Q&&Q.spot!=null&&!document.hidden)req()},120);
 
 colors();resize();stats();connect();
 }
