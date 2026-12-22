@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-h">
+<meta name="site-version" content="2026-12-22-j">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,12 +45,23 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);transform:scale(1.08)}
 #msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.show{opacity:1}
-#er,#rf,#wt,#wts,#pk,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
-.admin #er,.admin #rf,.admin #wt,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
-#top,#bkp,#mep{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#er,#rf,#wt,#wts,#pk,#rc,#cl,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}#rc.on{background:#ff9500;color:#111}
+#rcpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#rcpal button{width:42px;height:42px;min-height:0;padding:0;border:3px solid rgba(255,255,255,.35);border-radius:50%;background:var(--c)}
+#rcpal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3);transform:scale(1.12)}
+#clp{width:min(440px,calc(100vw - 24px))}#clp h2{margin:0;font:700 18px Unbounded,sans-serif}
+#cll{display:grid;gap:6px;max-height:52vh}
+.clr{display:flex;gap:6px;align-items:center}.clr input{min-height:40px}
+.clr input[type=color]{width:42px;padding:2px;flex:none;border-radius:8px;background:#222}
+.clr .n{flex:1;min-width:0;background:#222}.clr .h{width:6.6em;flex:none;background:#222;font-variant-numeric:tabular-nums}.clr .h.bad{outline:2px solid #ff3b30}
+.clr button{width:34px;min-height:40px;padding:0;flex:none}
+#clp .row{display:flex;gap:8px}#clp .row button{flex:1}#cls{background:var(--on);color:#111}
+#rcp .row{display:flex;gap:8px}#rcp .row button{flex:1}#rcy{background:var(--on);color:#111}
+.admin #er,.admin #rf,.admin #wt,.admin #rc,.admin #cl,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
+#top,#bkp,#mep,#rcp,#clp{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
 /* окна-колонки никогда не переносят кнопки вбок: длинный список прокручивается внутри */
-#top,#bkp,#mep,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
-#chl,#dml,#bkl,#topl,#rec{flex:1 1 auto;min-height:60px;overflow:auto}
+#top,#bkp,#mep,#rcp,#clp,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
+#chl,#dml,#bkl,#topl,#cll,#rec{flex:1 1 auto;min-height:60px;overflow:auto}
 #mep h2{margin:4px 0 0;font:700 18px Unbounded,sans-serif}
 #nkf input{flex:1;background:#222}
 #rec{display:grid;gap:6px}#rec .item b{font-size:18px}
@@ -111,7 +122,7 @@ body.mini header{padding-block:8px}
 #admt{display:none!important}
 @media(max-width:600px){
   .admin #admt{display:inline-block!important}
-  body:not(.admopen) :is(#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  body:not(.admopen) :is(#cl,#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
   header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
   .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
@@ -129,9 +140,21 @@ body.mini header{padding-block:8px}
   #stt{display:none}#st{font-size:11px;gap:5px}
   .soft{font-size:11px}
   #pal{gap:3px;flex-wrap:nowrap;flex:1;min-width:0}
-  #pal button{--d:min(28px,calc((100vw - 100px) / 12));width:var(--d);height:var(--d);min-width:0;min-height:0;border-width:2px;flex:none}
+  #pal button{--d:min(28px,calc((100vw - 100px) / var(--n,12)));width:var(--d);height:var(--d);min-width:0;min-height:0;border-width:2px;flex:none}
   #pos{max-width:calc(100% - 76px);font-size:12px}
   #hd{width:38px}
+  /* ещё компактнее: кнопки и значки идут одной строкой, которую можно листать пальцем */
+  .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px}.pills::-webkit-scrollbar,.ctl::-webkit-scrollbar{display:none}
+  .pills .mail{flex:none;min-height:22px;font-size:11px;padding:0 8px;white-space:nowrap}
+  .ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px}
+  .ctl>*,.ctl form{flex:none;white-space:nowrap}
+  .ctl button{min-height:30px;font-size:12px;padding:0 8px}
+  #jn{width:4.6em;min-height:30px}
+  #wts,#on,#gld{font-size:11px}
+  #pal{padding-block:1px}
+  #pos{display:none}
+  #zoom button{width:40px;height:40px}
+  #msg{top:6px;font-size:13px;padding:6px 10px}
 }
 </style>
 </head>
@@ -150,6 +173,8 @@ body.mini header{padding-block:8px}
     <button id="me" title="Мои галочки и ник">Я: 0</button>
     <span id="gld" class="gold"></span>
     <button id="gsp" class="adm" title="Спрятать новую золотую галочку">⭐ Спрятать сейчас</button>
+    <button id="cl" title="Изменить палитру: добавить цвет, поменять название, цвет и порядок (только админ)">Цвета</button>
+    <button id="rc" title="Выдели область и выбери цвет, в который перекрасить все галочки в ней (только админ)">Перекрасить</button>
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
     <button id="pk" title="Выделить рисунок и поставить его в Топ-3">Выбрать в топ</button>
     <button id="rf" title="Загрузить самую свежую версию сайта">Обновить</button>
@@ -188,6 +213,8 @@ body.mini header{padding-block:8px}
     <div id="dml"></div>
     <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
+  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Меняется у всех. Порядок ▲▼ меняет только вид палитры, рисунки на поле остаются как были.</p><div id="cll"></div><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="rcp" role="dialog" aria-label="Перекрасить область"><span id="rct"></span><div id="rcpal"></div><div class="row"><button id="rcy">Перекрасить</button><button id="rcn">Отмена</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
 </main>
 <span class="probe" id="p-deep" style="color:var(--deep)"></span><span class="probe" id="p-box" style="color:var(--box)"></span><span class="probe" id="p-on" style="color:var(--on)"></span><span class="probe" id="p-edge" style="color:var(--edge)"></span><span class="probe" id="p-hl" style="color:var(--hl)"></span>
@@ -199,11 +226,13 @@ const W=1000,N=W*W,BOX=8;            // при клетке от 8px видны 
 const words=new Uint32Array(N/32);   // 1 бит на галочку
 const get=i=>(words[i>>>5]>>>(i&31))&1;
 // цвета: 8 цветов, 4 бита на клетку, 8 клеток в числе
-const PAL=[['Жёлтый','#ffd60a','#111'],['Красный','#ff3b30','#fff'],['Оранжевый','#ff9500','#111'],['Зелёный','#34c759','#111'],
+let PAL=[['Жёлтый','#ffd60a','#111'],['Красный','#ff3b30','#fff'],['Оранжевый','#ff9500','#111'],['Зелёный','#34c759','#111'],
            ['Бирюзовый','#00c7be','#111'],['Фиолетовый','#af52de','#fff'],['Розовый','#ff6fb5','#111'],['Чёрный','#1c1c1e','#fff'],['Белый','#ffffff','#111'],['Коричневый','#8b5a2b','#fff'],['Серый','#9a9aa0','#111'],['Синий','#1e6bff','#fff']];
 const cols=new Uint32Array(N/8);
 const getC=i=>{const c=(cols[i>>>3]>>>((i&7)*4))&15;return c<PAL.length?c:0};
-const PX=PAL.map(([,h])=>(255<<24|parseInt(h.slice(5,7),16)<<16|parseInt(h.slice(3,5),16)<<8|parseInt(h.slice(1,3),16))>>>0);
+const pxOf=h=>(255<<24|parseInt(h.slice(5,7),16)<<16|parseInt(h.slice(3,5),16)<<8|parseInt(h.slice(1,3),16))>>>0;
+let PX=PAL.map(([,h])=>pxOf(h));
+let ORD=PAL.map((_,k)=>k);                       // порядок цветов в палитре (номер цвета в клетке от порядка не зависит)
 let sel=0;try{const v=+localStorage.getItem('galochka-color');if(v>=0&&v<PAL.length)sel=v}catch(e){}
 const fmt=n=>n.toLocaleString('ru-RU');
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -381,6 +410,7 @@ addEventListener('hashchange',showAdmin);showAdmin();
 function setMode(m){mode=m;selA=null;selR=null;asking=false;$('ask').classList.remove('show');$('plc').classList.remove('show');
   $('er').classList.toggle('on',m==='erase');$('er').textContent=m==='erase'?'Ластик: выдели область':'Ластик';
   $('pk').classList.toggle('on',m==='place');$('pk').textContent=m==='place'?'Выдели рисунок рамкой':'Выбрать в топ';
+  $('rc').classList.toggle('on',m==='recolor');$('rc').textContent=m==='recolor'?'Выдели область':'Перекрасить';$('rcp').classList.remove('show');
   cv.classList.toggle('erase',!!m);req()}
 const setErase=on=>setMode(on?'erase':'');
 $('er').onclick=()=>{if(mode==='erase')return setMode('');setMode('erase');say('Зажми и протяни по тому, что стереть')};
@@ -388,11 +418,39 @@ $('pk').onclick=()=>{if(mode==='place')return setMode('');setMode('place');say('
 function inRect(){const[r0,c0,r1,c1]=selR;let n=0;for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)n+=get(r*W+c);return n}
 function askClear(){
   if(!selR)return;
+  if(mode==='recolor'){rcAsk();return}
   if(mode==='place'){const[r0,c0,r1,c1]=selR;$('plct').textContent=`Рисунок ${c1-c0+1}×${r1-r0+1}. Какое место?`;
     asking=true;$('plc').classList.add('show');$('plcn').value='';return}const n=inRect(),[r0,c0,r1,c1]=selR;
   $('askt').textContent=`Стереть ${fmt(n)} галочек в области ${c1-c0+1}×${r1-r0+1}?`;
   asking=true;$('ask').classList.add('show');
 }
+// ---------- перекраска области (только админ) ----------
+let rcColor=0;
+function rcPaint(){$('rcpal').innerHTML=ORD.map(k=>{const[n,h]=PAL[k];return `<button style="--c:${h}" data-k="${k}" aria-label="${n}" title="${n}" aria-pressed="${k===rcColor}"></button>`}).join('')}
+function rcAsk(){
+  const[r0,c0,r1,c1]=selR;let n=0;for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)n+=get(r*W+c);
+  if(!n){selR=null;asking=false;req();say('В этой области нет галочек');return}
+  rcColor=sel;rcPaint();asking=true;
+  $('rct').textContent=`Галочек в области: ${fmt(n)} (${c1-c0+1}×${r1-r0+1}). В какой цвет перекрасить?`;
+  $('rcp').classList.add('show')}
+$('rcpal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rcColor=+b.dataset.k;rcPaint()});
+$('rc').onclick=()=>{if(mode==='recolor')return setMode('');setMode('recolor');say('Обведи область, которую нужно перекрасить')};
+$('rcn').onclick=()=>{asking=false;selR=null;$('rcp').classList.remove('show');req()};
+$('rcy').onclick=async()=>{
+  const[r0,c0,r1,c1]=selR;asking=false;$('rcp').classList.remove('show');
+  if(!sb||!pass){selR=null;req();return say('Нет связи с базой или ключа админа')}
+  const jobs=[];for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const i=r*W+c;if(get(i)&&getC(i)!==rcColor)jobs.push(i)}
+  selR=null;req();
+  if(!jobs.length)return say('Там уже все этого цвета');
+  if(jobs.length>5000)return say('Слишком много галочек (больше 5000): выдели область поменьше');
+  say(`Перекрашиваю: ${fmt(jobs.length)} шт., подожди…`);
+  try{await sb.rpc('snap_now',{pass})}catch(e){}                 // страховка: копия поля перед изменением
+  let fail=0;
+  for(let j=0;j<jobs.length&&fail<=20;j+=16){
+    const res=await Promise.all(jobs.slice(j,j+16).map(i=>sb.rpc('tap',{cell:i,color:rcColor,pid:PID,pass})));
+    res.forEach((x,k)=>{if(x.error){fail++;return}const i=jobs[j+k],d=x.data;if(d&&typeof d.w==='number'){words[i>>>5]=d.w>>>0;if(typeof d.c==='number')cols[i>>>3]=d.c>>>0}});
+    changed()}
+  setMode('');say(fail?'Часть не перекрасилась (ошибок: '+fail+')'+(fail>20?': остановился':''):'Готово: перекрашено '+fmt(jobs.length)+' (копия поля сохранена)')};
 $('askn').onclick=()=>{asking=false;selR=null;$('ask').classList.remove('show');req()};
 $('asky').onclick=async()=>{
   const[r0,c0,r1,c1]=selR;asking=false;$('ask').classList.remove('show');
@@ -605,13 +663,14 @@ async function connect(){
   const ch=sb.channel('checkboxes');CH=ch;
   ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'palette'},()=>loadPalette())
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
       if(st==='SUBSCRIBED'){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        ch.track({at:Date.now()});loadMe();checkMail();loadGold();loadPub();checkDm();
+        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
@@ -730,11 +789,46 @@ $('hd').onclick=()=>setMini(!document.body.classList.contains('mini'));
 try{if(localStorage.getItem('galochka-mini'))setMini(true)}catch(e){}
 // ---------- палитра ----------
 function palette(){
-  $('pal').innerHTML=PAL.map(([n,h],k)=>`<button style="--c:${h}" data-k="${k}" aria-label="${n}" title="${n}" aria-pressed="${k===sel}"></button>`).join('');
+  $('pal').style.setProperty('--n',ORD.length);
+  $('pal').innerHTML=ORD.map(k=>{const[n,h]=PAL[k];return `<button style="--c:${h}" data-k="${k}" aria-label="${n}" title="${n}" aria-pressed="${k===sel}"></button>`}).join('');
 }
 $('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.k;
   try{localStorage.setItem('galochka-color',sel)}catch(e){}palette()});
 palette();
+// ---------- палитра: загрузка из базы и редактор (редактор только у админа) ----------
+const inkFor=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?'#111':'#fff'};
+function applyPalette(rows){
+  rows=rows.filter(r=>r&&r.id>=0&&r.id<16&&/^#[0-9a-f]{6}$/i.test(r.hex)).sort((a,b)=>a.ord-b.ord);if(!rows.length)return;
+  const P=[];rows.forEach(r=>{P[r.id]=[String(r.name).slice(0,16),r.hex.toLowerCase(),inkFor(r.hex)]});
+  for(let k=0;k<P.length;k++)if(!P[k])P[k]=['Цвет '+(k+1),'#9a9aa0','#111'];
+  PAL=P;ORD=rows.map(r=>r.id);PX=PAL.map(([,h])=>pxOf(h));
+  if(sel>=PAL.length)sel=0;offDirty=true;palette();req()}
+async function loadPalette(){if(!sb)return;try{const {data,error}=await sb.from('palette').select('id,name,hex,ord').order('ord');if(!error&&data&&data.length)applyPalette(data)}catch(e){}}
+let clDraft=[];
+function clRender(){const L=$('cll');L.textContent='';
+  clDraft.forEach((d,i)=>{const row=document.createElement('div');row.className='clr';
+    const pick=document.createElement('input');pick.type='color';pick.value=d.hex;pick.setAttribute('aria-label','Выбрать цвет');
+    const nm=document.createElement('input');nm.className='n';nm.maxLength=16;nm.value=d.name;nm.placeholder='Название';nm.setAttribute('aria-label','Название цвета');
+    const hx=document.createElement('input');hx.className='h';hx.maxLength=7;hx.value=d.hex;hx.placeholder='#rrggbb';hx.spellcheck=false;hx.setAttribute('aria-label','Код цвета');
+    pick.oninput=()=>{d.hex=pick.value;hx.value=pick.value;hx.classList.remove('bad')};
+    hx.oninput=()=>{let v=hx.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){d.hex=v.toLowerCase();pick.value=d.hex;hx.classList.remove('bad')}else hx.classList.add('bad')};
+    nm.oninput=()=>{d.name=nm.value};
+    const up=document.createElement('button'),dn=document.createElement('button');up.textContent='▲';dn.textContent='▼';up.setAttribute('aria-label','Выше');dn.setAttribute('aria-label','Ниже');
+    up.onclick=()=>{if(i>0){[clDraft[i-1],clDraft[i]]=[clDraft[i],clDraft[i-1]];clRender()}};
+    dn.onclick=()=>{if(i<clDraft.length-1){[clDraft[i+1],clDraft[i]]=[clDraft[i],clDraft[i+1]];clRender()}};
+    row.append(pick,nm,hx,up,dn);L.append(row)})}
+$('cl').onclick=()=>{if($('clp').classList.contains('show'))return $('clp').classList.remove('show');
+  clDraft=ORD.map(id=>({id,name:PAL[id][0],hex:PAL[id][1]}));clRender();$('clp').classList.add('show')};
+$('clx').onclick=()=>$('clp').classList.remove('show');
+$('cla').onclick=()=>{if(clDraft.length>=16)return say('Больше 16 цветов нельзя');
+  let id=0;while(clDraft.some(d=>d.id===id))id++;clDraft.push({id,name:'Новый',hex:'#808080'});clRender();$('cll').scrollTop=1e5};
+$('cls').onclick=async()=>{
+  if(!sb||!pass)return say('Нет связи с базой или ключа админа');
+  if(clDraft.some(d=>!/^#[0-9a-f]{6}$/i.test(d.hex)))return say('Код цвета нужен вида #ff8800');
+  const rows=clDraft.map((d,i)=>({id:d.id,name:(d.name||'').trim().slice(0,16)||'Цвет '+(d.id+1),hex:d.hex.toLowerCase(),ord:i}));
+  const {error}=await sb.rpc('set_palette',{pass,colors:rows});
+  if(error){if(!keyErr(error))say(/set_palette|palette/.test(error.message||'')?'Сначала запусти SQL для цветов в Supabase':'Не получилось сохранить');return}
+  applyPalette(rows);$('clp').classList.remove('show');say('Палитра сохранена')};
 
 colors();resize();stats();connect();
 }
