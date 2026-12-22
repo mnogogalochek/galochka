@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-o">
+<meta name="site-version" content="2026-12-22-p">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -841,9 +841,9 @@ $('cdpal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('cdn').onclick=()=>$('cdp').classList.remove('show');
 $('cdy').onclick=async()=>{
   const d=cdItem;$('cdp').classList.remove('show');if(!d)return;
-  if(!sb||!pass)return say('Нет связи с базой или ключа админа');
-  try{await sb.rpc('snap_now',{pass})}catch(e){}                                 // страховка: копия поля
-  const {error}=await sb.rpc('delete_color',{pass,color_id:d.id,into_id:cdInto});
+  if(!sb)return say('Нет связи с базой');
+  if(pass){try{await sb.rpc('snap_now',{pass})}catch(e){}}                                 // страховка: копия поля
+  const {error}=await sb.rpc('delete_color',{pass:pass||'',color_id:d.id,into_id:cdInto});
   if(error){if(!keyErr(error))say(/delete_color/.test(error.message||'')?'Сначала запусти обновлённый SQL для цветов (palette.sql)':'Не получилось удалить цвет');return}
   clDraft=clDraft.filter(x=>x.id!==d.id);if(sel===d.id){sel=cdInto;try{localStorage.setItem('galochka-color',sel)}catch(e){}}
   await loadPalette();clRender();say('Цвет удалён, его галочки стали «'+(PAL[cdInto]?PAL[cdInto][0]:'другим цветом')+'»')};
@@ -878,17 +878,16 @@ $('cvf').addEventListener('submit',async e=>{e.preventDefault();
   await loadPalette();if(typeof data==='number'&&PAL[data]&&ORD.includes(data)){sel=data;try{localStorage.setItem('galochka-color',sel)}catch(e){}palette()}
   $('cvn').value='';$('cvf').classList.remove('show');$('cvp').classList.remove('show');say('Добавил цвет «'+name+'»')});
 $('cl').onclick=()=>{
-  if(!pass)return $('cvp').classList.contains('show')?$('cvp').classList.remove('show'):cvOpen();
   if($('clp').classList.contains('show'))return $('clp').classList.remove('show');
   clDraft=ORD.map(id=>({id,name:PAL[id][0],hex:PAL[id][1]}));clRender();$('clp').classList.add('show')};
 $('clx').onclick=()=>$('clp').classList.remove('show');
 $('cla').onclick=()=>{if(clDraft.length>=16)return say('Больше 16 цветов нельзя');
   let id=0;while(clDraft.some(d=>d.id===id))id++;clDraft.push({id,name:'Новый',hex:'#808080'});clRender();$('cll').scrollTop=1e5};
 $('cls').onclick=async()=>{
-  if(!sb||!pass)return say('Нет связи с базой или ключа админа');
+  if(!sb)return say('Нет связи с базой');
   if(clDraft.some(d=>!/^#[0-9a-f]{6}$/i.test(d.hex)))return say('Код цвета нужен вида #ff8800');
   const rows=clDraft.map((d,i)=>({id:d.id,name:(d.name||'').trim().slice(0,16)||'Цвет '+(d.id+1),hex:d.hex.toLowerCase(),ord:i}));
-  const {error}=await sb.rpc('set_palette',{pass,colors:rows});
+  const {error}=await sb.rpc('set_palette',{pass:pass||'',colors:rows});
   if(error){if(!keyErr(error))say(/set_palette|palette/.test(error.message||'')?'Сначала запусти SQL для цветов в Supabase':'Не получилось сохранить');return}
   applyPalette(rows);$('clp').classList.remove('show');say('Палитра сохранена')};
 
