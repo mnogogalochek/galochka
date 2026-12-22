@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z4">
+<meta name="site-version" content="2026-12-22-z5">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,10 +67,10 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #rcp .row,#cdp .row{display:flex;gap:8px}#rcp .row button,#cdp .row button{flex:1}
 .clr .del{background:#5a1a2a;color:#ff8aa0}#rcy{background:var(--on);color:#111}
 .admin #er,.admin #rf,.admin #wt,.admin #rc,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
-#top,#bkp,#mep,#rcp,#clp,#cdp,#cvp{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#top,#bkp,#mep,#rcp,#clp,#cdp,#cvp,#plp{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
 /* окна-колонки никогда не переносят кнопки вбок: длинный список прокручивается внутри */
-#top,#bkp,#mep,#rcp,#clp,#cdp,#cvp,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
-#chl,#dml,#bkl,#topl,#cll,#rec{flex:1 1 auto;min-height:60px;overflow:auto}
+#top,#bkp,#mep,#rcp,#clp,#cdp,#cvp,#chat,#dmp,#plp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
+#chl,#dml,#bkl,#topl,#cll,#rec,#pll{flex:1 1 auto;min-height:60px;overflow:auto}
 #mep h2{margin:4px 0 0;font:700 18px Unbounded,sans-serif}
 #nkf input{flex:1;background:#222}
 #rec{display:grid;gap:6px}#rec .item b{font-size:18px}
@@ -123,6 +123,12 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd.show{display:flex}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
+#plp{width:min(480px,calc(100vw - 24px))}.phd{display:flex;gap:8px;align-items:center}.phd h2{margin:0;flex:1;min-width:0;font:700 18px Unbounded,sans-serif;overflow-wrap:anywhere}
+#plm,#pla{display:grid;gap:8px}#plp .row{display:flex;gap:6px}#plp .row button{flex:1;padding:0 4px;white-space:nowrap}#plm button.on,#plw{background:var(--on);color:#111}#plq{width:100%}
+#pli{margin:0}#plo{background:#ff3d7f;color:#fff}#plo.un{background:#1f8f3a}
+#pll{display:flex;flex-direction:column;gap:6px}#pll .item{width:100%;flex:none;min-height:48px;height:auto;text-align:left;font-weight:500;white-space:normal;background:#1e1e1e;color:#fff}
+#pll .item b{all:unset;font-weight:700;overflow-wrap:anywhere}#pll .item small{display:block;color:#b9c0dd;font-size:13px;margin-top:2px}
+#pll i{width:11px;height:11px;border-radius:50%;background:#555;flex:none}#pll i.lv{background:#3dff8a}#pll i.sq{width:22px;height:22px;border-radius:6px;border:2px solid #ffffff55;background:var(--c)}#pll i.no{background:none;border-style:dashed}
 #tl{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;background:var(--deep)}#tl.show{display:flex}
 #tlc{flex:1;min-height:0;width:100%;display:block}
 #tlh{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.65);color:#fff;padding:7px 12px;border-radius:10px;display:grid;gap:2px;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -137,7 +143,7 @@ body.mini header{padding-block:8px}
 #admt{display:none!important}
 @media(max-width:600px){
   .admin #admt{display:inline-block!important}
-  body:not(.admopen) :is(#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  body:not(.admopen) :is(#plb,#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
   header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
   .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
@@ -192,6 +198,7 @@ body.mini header{padding-block:8px}
     <button id="me" title="Мои галочки и ник">Я: 0</button>
     <button id="cl" title="Все цвета с названиями. У админа тут же можно менять палитру">Цвета</button>
     <span id="gld" class="gold"></span>
+    <button id="plb" class="adm" title="Кто заходил, кто в сети, история галочек, бан">Игроки</button>
     <button id="gsp" class="adm" title="Спрятать новую золотую галочку">⭐ Спрятать сейчас</button>
     <button id="rc" title="Выдели область и выбери цвет, в который перекрасить все галочки в ней (только админ)">Перекрасить</button>
     <button id="er" title="Стереть область (только для владельца)">Ластик</button>
@@ -218,12 +225,16 @@ body.mini header{padding-block:8px}
     <div id="tlh"><b id="tld">Загружаю историю…</b><span id="tln" class="soft"></span></div>
     <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
+  <div class="panel" id="plp" role="dialog" aria-label="Игроки"><div class="phd"><button id="plk">‹ Назад</button><h2 id="plt">Игроки</h2><button id="plz" aria-label="Закрыть">✕</button></div>
+    <div id="plm"><div class="row"><button data-f="online">В сети</button><button data-f="all">Все</button><button data-f="banned">Бан</button><button data-f="feed">Лента</button></div><input id="plq" placeholder="Найти по нику" aria-label="Найти по нику" autocomplete="off"></div>
+    <div id="pla"><p class="soft" id="pli"></p><div class="row"><button id="plw" class="go">Написать</button><button id="plo">Забанить</button></div></div>
+    <div id="pll"></div><button id="pln">Показать ещё</button></div>
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
   <div class="panel" id="bkp" role="dialog" aria-label="Резервные копии"><h2>Копии поля</h2><p class="soft" style="margin:0">Сохраняются сами каждый час, хранятся 48 последних.</p><button id="bknow" class="go">Сохранить сейчас</button><div id="bkl"></div><button id="bkx">Закрыть</button></div>
   <div class="panel" id="mep" role="dialog" aria-label="Мои галочки"><h2>Мои галочки</h2>
     <form id="nkf"><input id="nk" maxlength="16" placeholder="Твой ник" aria-label="Ник" autocomplete="nickname"><button>Сохранить</button></form>
-    <div id="mys" class="soft"></div><h2>Рекорд дня</h2><div id="rec"></div><button id="mex">Закрыть</button></div>
+    <div id="mys" class="soft"></div><p class="soft" style="margin:0;font-size:12px">Админ сайта видит, когда ты заходишь и какие галочки ставишь.</p><h2>Рекорд дня</h2><div id="rec"></div><button id="mex">Закрыть</button></div>
   <div class="panel" id="chat" role="dialog" aria-label="Чат с админом"><div style="display:flex;gap:8px;align-items:center"><button id="chb">‹ Назад</button><h2 id="cht">Письмо админу</h2></div>
     <p class="soft" id="chn" style="margin:0">Это твой личный чат: сообщения видишь только ты и админ.</p>
     <div id="chl"></div>
@@ -623,7 +634,7 @@ function toggle(i){
     if(error){
       if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);if(prevO)OV.set(i,prevO);else OV.delete(i);
       const em=error.message||'';
-      say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
+      if(/banned/.test(em))setBan(true);else say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
     }else if(data){
       if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b]}).then(()=>{},()=>{});
       else if(prevO)sb.rpc('del_px',{p_cells:[i]}).then(()=>{},()=>{});
@@ -735,7 +746,7 @@ async function connect(){
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
         pxLoad.then(ok=>{status(ok?'live':'off','Общее поле: все видят изменения сразу · '+(ok?'оттенки ✓ '+fmt(OV.size):'оттенки ✗'));if(ok)migratePx()});
-        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();
+        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
@@ -832,7 +843,7 @@ $('dmback').onclick=()=>{dmWith=null;showDm()};
 $('dmi').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('dmf').requestSubmit()}});
 $('dmf').addEventListener('submit',async e=>{e.preventDefault();const v=$('dmi').value.trim();if(!v||!dmWith)return;
   const {error}=await sb.rpc('dm_send',{pid:PID,to_pub:dmWith.pub,body:v});
-  if(error){const m=error.message||'';say(/bad text/.test(m)?'Так нельзя: без мата, телефонов и ссылок':/blocked/.test(m)?'Этот человек тебя заблокировал':/slow down/.test(m)?'Слишком часто — подожди минутку':/length/.test(m)?'Слишком длинное сообщение':/self/.test(m)?'Себе писать нельзя':'Не отправилось');return}
+  if(error){const m=error.message||'';say(/banned/.test(m)?'Админ тебя забанил: писать другим нельзя':/bad text/.test(m)?'Так нельзя: без мата, телефонов и ссылок':/blocked/.test(m)?'Этот человек тебя заблокировал':/slow down/.test(m)?'Слишком часто — подожди минутку':/length/.test(m)?'Слишком длинное сообщение':/self/.test(m)?'Себе писать нельзя':'Не отправилось');return}
   $('dmi').value='';CH&&CH.send({type:'broadcast',event:'dm',payload:{}});showDm()});
 $('dmblk').onclick=async()=>{if(!dmWith)return;const b=$('dmblk');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно заблокировать?';return}
@@ -1029,6 +1040,68 @@ $('tlv').onclick=()=>{tlAll=!tlAll;$('tlv').textContent=tlAll?'Всё поле':
 $('tlr').oninput=()=>{tlSet(false);tlGo(+$('tlr').value)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tl').classList.contains('show'))tlClose()});
 new ResizeObserver(()=>{if($('tl').classList.contains('show'))tlDraw()}).observe($('tlc'));
+
+// ---------- игроки: отметка «я на сайте» у всех, список и бан у админа ----------
+let banned=false,helloNew=true;
+function setBan(on){if(on)say('Админ запретил тебе ставить галочки. Написать ему можно в «Письмо админу»');else if(banned)say('Тебя разбанили — снова можно ставить галочки');banned=on}
+async function hello(first){
+  if(!sb||(document.hidden&&!first))return;
+  const n=first&&helloNew;if(first)helloNew=false;
+  const {data,error}=await sb.rpc('hello',{p_pid:PID,p_new:n});if(!error&&!!data!==banned)setBan(!!data)}
+setInterval(()=>hello(false),60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)hello(false)});
+
+let plF='online',plWho=null,plTry=0,plRows=[],plLast=null;
+const plOn=()=>$('plp').classList.contains('show');
+const plErr=e=>{if(!keyErr(e))$('pll').textContent=/adm_players|adm_history/.test(e.message||'')?'Сначала запусти players.sql в Supabase':'Не удалось загрузить'};
+const plSince=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'только что':m<60?m+' мин назад':ago(t)};
+function plGoCell(i){$('plp').classList.remove('show');hl=i;s=28;clamp();cx=hl%W+.5-vw/2/s;cy=Math.floor(hl/W)+.5-vh/2/s;clamp();req()}
+function plRow(ic,title,sub,fn){
+  const b=document.createElement('button');b.className='item';const sp=document.createElement('span'),t=document.createElement('b'),q=document.createElement('small');
+  t.textContent=title;q.textContent=sub;sp.append(t,q);b.append(ic,sp);b.onclick=fn;$('pll').append(b)}
+function plTap(x,withNick){
+  const i=document.createElement('i');i.className='sq'+(x.color<0?' no':'');
+  if(x.color>=0)i.style.setProperty('--c',PAL[x.color]?PAL[x.color][1]:'#888');
+  const what=x.color<0?'убрал галочку':(PAL[x.color]?PAL[x.color][0]:'цвет '+x.color);
+  plRow(i,(withNick?x.nick+' · ':'')+what,'№ '+fmt(x.cell+1)+' · '+ago(x.at),()=>plGoCell(x.cell))}
+async function plLoad(more,quiet){
+  if(!sb||!pass)return;const my=++plTry,feed=plWho||plF==='feed';
+  $('plk').style.display=plWho?'':'none';$('plm').style.display=plWho?'none':'';$('pla').style.display=plWho?'':'none';
+  $('plq').style.display=plF==='feed'?'none':'';
+  document.querySelectorAll('#plm [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===plF));
+  if(plWho)plInfo();else $('plt').textContent='Игроки';
+  if(!more&&!quiet){$('pll').textContent='Загружаю…';$('pln').style.display='none'}
+  if(feed){
+    const {data,error}=await sb.rpc('adm_history',{p_pass:pass,p_pid:plWho?plWho.pid:null,p_before:more?plLast:null});
+    if(my!==plTry)return;if(error)return plErr(error);
+    if(!more){$('pll').textContent='';if(!data.length)$('pll').textContent='Галочек пока нет'}
+    data.forEach(x=>plTap(x,!plWho));if(data.length)plLast=data[data.length-1].id;
+    $('pln').style.display=data.length===100?'':'none';return}
+  const {data,error}=await sb.rpc('adm_players',{p_pass:pass,p_filter:plF,p_q:$('plq').value.trim(),p_off:more?plRows.length:0});
+  if(my!==plTry)return;if(error)return plErr(error);
+  $('plm').querySelector('[data-f=online]').textContent='В сети '+fmt(data.online);
+  $('plm').querySelector('[data-f=all]').textContent='Все '+fmt(data.all);$('plm').querySelector('[data-f=banned]').textContent='Бан '+fmt(data.banned);
+  if(!more){plRows=[];$('pll').textContent='';if(!data.list.length)$('pll').textContent='Никого нет'}
+  plRows.push(...data.list);
+  data.list.forEach(x=>{const i=document.createElement('i');if(x.online)i.className='lv';
+    plRow(i,x.nick+(x.pid===PID?' (это ты)':'')+(x.banned?' · забанен':''),(x.online?'в сети':'был '+plSince(x.last_at))+' · галочек: '+fmt(x.total)+(x.today?', сегодня '+fmt(x.today):''),()=>{plWho=x;plLoad()})});
+  $('pln').style.display=data.list.length===50?'':'none'}
+function plInfo(){const x=plWho;$('plt').textContent=x.nick;
+  $('pli').textContent=(x.banned?'Забанен. ':'')+(x.online?'Сейчас в сети':'Был '+plSince(x.last_at))+' · впервые '+ago(x.first_at)+' · заходов: '+fmt(x.visits)+' · галочек: '+fmt(x.total)+(x.gold?' · золотых: '+x.gold:'');
+  $('plo').textContent=x.banned?'Разбанить':'Забанить';$('plo').className=x.banned?'un':'';$('plo').dataset.sure='';$('plo').style.display=x.pid===PID?'none':''}
+$('plb').onclick=()=>{if(plOn())return $('plp').classList.remove('show');document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));chatOpen=false;$('plp').classList.add('show');plLoad()};
+$('plz').onclick=()=>$('plp').classList.remove('show');
+$('plk').onclick=()=>{plWho=null;plLoad()};
+$('pln').onclick=()=>plLoad(true);
+$('plm').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){plF=b.dataset.f;plLoad()}});
+let plqT=0;$('plq').oninput=()=>{clearTimeout(plqT);plqT=setTimeout(()=>{if(plF==='online')plF='all';plLoad()},350)};
+$('plw').onclick=()=>{const x=plWho;$('plp').classList.remove('show');thread={pid:x.pid,nick:x.nick};showChat()};
+$('plo').onclick=async()=>{const b=$('plo'),x=plWho,on=!x.banned;
+  if(on&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно забанить?';return}
+  b.disabled=true;const {error}=await sb.rpc('adm_ban',{p_pass:pass,p_pid:x.pid,p_on:on});b.disabled=false;
+  if(error){if(!keyErr(error))say('Не получилось');return}
+  x.banned=on;if(plWho===x)plInfo();say(on?x.nick+' забанен: ставить галочки больше не может':x.nick+' разбанен')};
+setInterval(()=>{if(plOn()&&!plWho&&plF==='online'&&!document.hidden)plLoad(false,true)},20000);
 
 colors();resize();stats();connect();
 }
