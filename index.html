@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-x">
+<meta name="site-version" content="2026-12-22-z">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -692,19 +692,21 @@ async function loadTable(t,fn){
     if(error)throw error;data.forEach(fn);if(data.length<1000)break;
   }
 }
+let PXSTATE='проверяю…';const DBX=new Set();
 async function loadPx(){
   try{for(let from=0;;from+=1000){
     const {data,error}=await sb.from('px').select('cell,rgb,base').order('cell').range(from,from+999);
-    if(error)throw error;data.forEach(r=>ovPut(r.cell,r.rgb,r.base));if(data.length<1000)break}
-    changed();return true}catch(e){return false}}
+    if(error)throw error;data.forEach(r=>{ovPut(r.cell,r.rgb,r.base);DBX.add(r.cell)});if(data.length<1000)break}
+    PXSTATE='общие оттенки работают, оттенков в базе: '+fmt(OV.size);changed();return true}catch(e){PXSTATE='НЕ РАБОТАЕТ: в Supabase не запущен shades.sql ('+String((e&&e.message)||e).slice(0,60)+')';return false}}
 async function migratePx(){                         // один раз: переносим оттенки, нарисованные в этом браузере раньше, в общую базу
   if(!LOCALOV.length)return;
   const ids=Object.keys(CUS);if(!ids.length&&!MINE.custom.length)return;
-  const list=[];for(const [cell,c,b] of LOCALOV){const col=CUS[c];if(col&&get(cell)&&getC(cell)===b&&!OV.has(cell))list.push([cell,parseInt(col.hex.slice(1),16),b])}
+  const list=[];for(const [cell,c,b] of LOCALOV){const col=CUS[c];if(col&&get(cell)&&getC(cell)===b&&!DBX.has(cell))list.push([cell,parseInt(col.hex.slice(1),16),b])}
   let ok=true;
   for(let j=0;j<list.length;j+=400){const p=list.slice(j,j+400);
     const {error}=await sb.rpc('set_px',{p_cells:p.map(x=>x[0]),p_rgb:p.map(x=>x[1]),p_base:p.map(x=>x[2])});
-    if(error){ok=false;break}p.forEach(x=>ovPut(x[0],x[1],x[2]))}
+    if(error){ok=false;break}p.forEach(x=>{ovPut(x[0],x[1],x[2]);DBX.add(x[0])})}
+  if(!ok)PXSTATE+=' · перенос твоих оттенков не удался';
   if(ok){LOCALOV=[];try{localStorage.setItem('galochka-ov','[]')}catch(e){}changed();if(list.length)say('Оттенки твоих рисунков теперь видны всем ('+list.length+' клеток)')}}
 async function connect(){
   if(SUPABASE_URL==='ВСТАВЬ_СЮДА'){status('off','База не подключена — галочки видишь только ты (см. инструкцию)');return}
@@ -850,6 +852,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
 // личная палитра: порядок, названия и скрытые цвета хранятся только в этом браузере и видны только тебе
 let MINE={order:[],hide:[],names:{},custom:[]};
 try{const m=JSON.parse(localStorage.getItem('galochka-mypal')||'null');if(m&&typeof m==='object')MINE={order:Array.isArray(m.order)?m.order.filter(Number.isInteger):[],hide:Array.isArray(m.hide)?m.hide.filter(Number.isInteger):[],names:(m.names&&typeof m.names==='object')?m.names:{},custom:Array.isArray(m.custom)?m.custom.filter(c=>c&&Number.isInteger(c.id)&&c.id>=100&&/^#[0-9a-f]{6}$/i.test(c.hex)).slice(0,32):[]}}catch(e){}
+LOCALOV.forEach(([cell,c,b])=>{const m=MINE.custom.find(x=>x.id===c);if(m)ovPut(cell,parseInt(m.hex.slice(1),16),b)});     // пока база недоступна, свои оттенки видны хотя бы у автора
 MINE.custom.forEach(c=>{CUS[c.id]={name:String(c.name||'Мой цвет').slice(0,16),hex:c.hex.toLowerCase(),px:pxOf(c.hex.toLowerCase())}});
 function allMine(){const o=MINE.order.filter(k=>ORD.includes(k)||CUS[k]);ORD.forEach(k=>{if(!o.includes(k))o.push(k)});Object.keys(CUS).forEach(k=>{if(!o.includes(+k))o.push(+k)});return o}
 function VIS(){const v=allMine().filter(k=>!MINE.hide.includes(k));return v.length?v:ORD.slice()}
@@ -920,7 +923,7 @@ $('cvf').addEventListener('submit',async e=>{e.preventDefault();
 $('cl').onclick=()=>{
   if($('clp').classList.contains('show'))return $('clp').classList.remove('show');
   clDraft=VIS().map(id=>({id,name:dn(id)}));$('clf').classList.remove('show');clRender();$('clp').classList.add('show')};
-$('cver').textContent='Версия сайта: '+MYVER+'. Убрать цвет: правая кнопка мыши (на телефоне — зажать цвет в панели).';$('clx').onclick=()=>saveMine(false);
+$('cver').textContent='Версия сайта: '+MYVER+'. Оттенки: '+PXSTATE+'. Убрать цвет: правая кнопка мыши (на телефоне — зажать цвет в панели).';$('clx').onclick=()=>saveMine(false);
 $('clc').oninput=()=>{$('clh').value=$('clc').value};
 $('clh').oninput=()=>{let v=$('clh').value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))$('clc').value=v.toLowerCase()};
 $('cla').onclick=()=>{$('clh').value=$('clc').value;$('clf').classList.toggle('show');if($('clf').classList.contains('show'))$('cln').focus()};
