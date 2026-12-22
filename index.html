@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z3">
+<meta name="site-version" content="2026-12-22-z4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,6 +123,11 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd.show{display:flex}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
+#tl{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;background:var(--deep)}#tl.show{display:flex}
+#tlc{flex:1;min-height:0;width:100%;display:block}
+#tlh{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.65);color:#fff;padding:7px 12px;border-radius:10px;display:grid;gap:2px;pointer-events:none;font-variant-numeric:tabular-nums}
+#tlx{background:#111;padding:8px 12px 12px;display:grid;gap:8px}#tlr{width:100%;padding:0;min-height:30px;background:none;accent-color:#ffd60a}
+#tlx .row{display:flex;gap:8px;justify-content:center}#tlx .row button{flex:1 1 0;max-width:180px;min-height:44px;padding:0 6px;white-space:nowrap}#tlp{background:var(--on);color:#111}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .prow{display:flex;align-items:center;gap:8px;justify-content:space-between}
 #pctl{display:flex;gap:8px;align-items:center;flex:none}
@@ -183,6 +188,7 @@ body.mini header{padding-block:8px}
     <button id="all" class="hot">Показать все</button>
     <button id="admt" class="adm" title="Показать кнопки админа">Админ ▾</button>
     <button id="tp">Топ-3</button>
+    <button id="tlb" title="Как менялось поле: история по кадрам">Таймлапс</button>
     <button id="me" title="Мои галочки и ник">Я: 0</button>
     <button id="cl" title="Все цвета с названиями. У админа тут же можно менять палитру">Цвета</button>
     <span id="gld" class="gold"></span>
@@ -208,6 +214,10 @@ body.mini header{padding-block:8px}
   <div id="msg"></div>
   <div id="gwin">⭐ Ты нашёл<br>золотую галочку!</div>
   <div id="upd" role="status"><span>Сайт обновился</span><button id="updb">Обновить</button></div>
+  <div id="tl" role="dialog" aria-label="Таймлапс"><canvas id="tlc"></canvas>
+    <div id="tlh"><b id="tld">Загружаю историю…</b><span id="tln" class="soft"></span></div>
+    <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
+      <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
   <div class="panel" id="bkp" role="dialog" aria-label="Резервные копии"><h2>Копии поля</h2><p class="soft" style="margin:0">Сохраняются сами каждый час, хранятся 48 последних.</p><button id="bknow" class="go">Сохранить сейчас</button><div id="bkl"></div><button id="bkx">Закрыть</button></div>
@@ -724,7 +734,7 @@ async function connect(){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        pxLoad.then(ok=>{status(ok?'live':'off','Общее поле: все видят изменения сразу · '+(ok?'оттенки ✓ '+fmt(OV.size):'оттенки ✗ нет shades.sql в Supabase'));if(ok)migratePx()});
+        pxLoad.then(ok=>{status(ok?'live':'off','Общее поле: все видят изменения сразу · '+(ok?'оттенки ✓ '+fmt(OV.size):'оттенки ✗'));if(ok)migratePx()});
         ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
@@ -949,6 +959,76 @@ function saveMine(msg){
   if(!keep.has(sel))sel=VIS()[0];
   palette();$('clp').classList.remove('show');if(msg)say('Твоя палитра сохранена')}
 $('cls').onclick=()=>saveMine(true);
+
+// ---------- таймлапс (для всех): кадры лежат в tl_frames, в каждом только изменения ----------
+let tlF=[],tlAt=0,tlK=-1,tlPlay=false,tlT=0,tlSp=1,tlAll=true,tlTry=0;
+const tlW=new Uint32Array(N/32),tlC=new Uint32Array(N/8),tlP=new Map();
+const tlOff=document.createElement('canvas');tlOff.width=tlOff.height=W;
+const tlG=tlOff.getContext('2d'),tlI=tlG.createImageData(W,W),tlPx=new Uint32Array(tlI.data.buffer);
+function tlCell(i){
+  if(!((tlW[i>>>5]>>>(i&31))&1)){tlPx[i]=pxOff;return}
+  const k=(tlC[i>>>3]>>>((i&7)*4))&15,o=tlP.size&&tlP.get(i);
+  tlPx[i]=o&&o.b===k?o.px:PX[k<PX.length?k:0]}
+function tlApply(f,paint){
+  for(const k in f.w)tlW[k]=f.w[k]>>>0;
+  for(const k in f.c)tlC[k]=f.c[k]>>>0;
+  for(const k in f.p){const v=f.p[k];if(v===null)tlP.delete(+k);else tlP.set(+k,{b:v%16,px:pxOf('#'+Math.floor(v/16).toString(16).padStart(6,'0'))})}
+  if(!paint)return;
+  for(const k in f.w)for(let j=0;j<32;j++)tlCell(k*32+j);
+  for(const k in f.c)for(let j=0;j<8;j++)tlCell(k*8+j);
+  for(const k in f.p)tlCell(+k)}
+function tlGo(n){                                  // вперёд — применяем изменения, назад — собираем заново
+  if(!tlF.length)return;n=Math.max(0,Math.min(tlF.length-1,n));
+  if(n<tlK||tlK<0||n-tlK>40){
+    if(n<tlK||tlK<0){tlW.fill(0);tlC.fill(0);tlP.clear();tlK=-1}
+    while(tlK<n)tlApply(tlF[++tlK],false);
+    for(let i=0;i<N;i++)tlCell(i)
+  }else while(tlK<n)tlApply(tlF[++tlK],true);
+  tlG.putImageData(tlI,0,0);tlDraw()}
+function tlDraw(){
+  const c=$('tlc'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle=col.deep;g.fillRect(0,0,w,h);
+  let z,x0,y0;                                      // «Всё поле» или то место, на которое человек смотрел
+  if(tlAll){z=Math.min(w,h)/W;x0=(W-w/z)/2;y0=(W-h/z)/2}
+  else{z=Math.min(w/(vw/s),h/(vh/s));x0=cx+vw/s/2-w/z/2;y0=cy+vh/s/2-h/z/2}
+  g.imageSmoothingEnabled=z<1.5;g.drawImage(tlOff,-x0*z,-y0*z,W*z,W*z);
+  if(tlK<0)return;
+  let n=0;for(let i=0;i<tlW.length;i++)n+=pop(tlW[i]);
+  $('tld').textContent=new Date(tlF[tlK].at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  $('tln').textContent=fmt(n)+' галочек · кадр '+(tlK+1)+' из '+tlF.length;$('tlr').value=tlK}
+function tlSet(on){tlPlay=on;clearTimeout(tlT);$('tlp').textContent=on?'Пауза':'Играть';if(on)tlStep()}
+function tlStep(){
+  if(!tlPlay)return;
+  if(tlK>=tlF.length-1)return tlSet(false);
+  tlGo(tlK+1);tlT=setTimeout(tlStep,Math.max(40,Math.min(500,15000/tlF.length))/tlSp)}
+async function tlLoad(){
+  const my=++tlTry;
+  if(!sb){$('tld').textContent='Нет связи с базой';return false}
+  if(tlF.length&&Date.now()-tlAt<3e5)return true;
+  const F=[];$('tld').textContent='Загружаю историю…';$('tln').textContent='';
+  for(let from=0;;from+=40){
+    const {data,error}=await sb.from('tl_frames').select('at,w,c,p').order('at').order('id').range(from,from+39);
+    if(my!==tlTry)return false;
+    if(error){$('tld').textContent=/tl_frames/.test(error.message||'')&&!/permission/.test(error.message)?'История ещё не включена':'Не удалось загрузить историю';return false}
+    F.push(...data);$('tln').textContent='кадров: '+F.length;if(data.length<40)break}
+  if(!F.length){$('tld').textContent='Кадров пока нет — загляни позже';return false}
+  tlF=F;tlAt=Date.now();tlK=-1;$('tlr').max=F.length-1;return true}
+async function tlOpen(){
+  document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));
+  tlAll=s<BOX/2;$('tlv').textContent=tlAll?'Всё поле':'Моё место';
+  $('tl').classList.add('show');tlDraw();
+  if(!await tlLoad()||!$('tl').classList.contains('show'))return;
+  tlGo(0);tlSet(true)}
+function tlClose(){tlTry++;tlSet(false);$('tl').classList.remove('show')}
+$('tlb').onclick=()=>$('tl').classList.contains('show')?tlClose():tlOpen();
+$('tlq').onclick=tlClose;
+$('tlp').onclick=()=>{if(!tlF.length||tlK<0)return;if(!tlPlay&&tlK>=tlF.length-1)tlGo(0);tlSet(!tlPlay)};
+$('tls').onclick=()=>{tlSp=tlSp===1?2:tlSp===2?4:tlSp===4?.5:1;$('tls').textContent=(tlSp===.5?'0,5':tlSp)+'×'};
+$('tlv').onclick=()=>{tlAll=!tlAll;$('tlv').textContent=tlAll?'Всё поле':'Моё место';tlDraw()};
+$('tlr').oninput=()=>{tlSet(false);tlGo(+$('tlr').value)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tl').classList.contains('show'))tlClose()});
+new ResizeObserver(()=>{if($('tl').classList.contains('show'))tlDraw()}).observe($('tlc'));
 
 colors();resize();stats();connect();
 }
