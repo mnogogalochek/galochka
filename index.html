@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-u">
+<meta name="site-version" content="2026-12-22-w">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #rcpal button,#cdpal button{width:42px;height:42px;min-height:0;padding:0;border:3px solid rgba(255,255,255,.35);border-radius:50%;background:var(--c)}
 #rcpal button[aria-pressed=true],#cdpal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3);transform:scale(1.12)}
 #cvp{width:min(420px,calc(100vw - 24px))}#cvp h2{margin:0;font:700 18px Unbounded,sans-serif}
-#clf{display:none;gap:6px;align-items:center}#clf.show{display:flex}#clf input{min-height:44px;background:#222}#clf #clc{width:48px;padding:2px;flex:none;border-radius:10px}#clf #cln{flex:1;min-width:0}#clok{background:var(--on);color:#111}#cll .clr.off{opacity:.45}
+#clf{display:none;gap:6px;align-items:center}#clf.show{display:flex}#clf input{min-height:44px;background:#222}#clf #clc{width:48px;padding:2px;flex:none;border-radius:10px}#clf #cln{flex:1;min-width:0}#clf #clh{width:92px;flex:none}#clok{background:var(--on);color:#111}#cll .clr.off{opacity:.45}
 #cvf{display:none;gap:6px;align-items:center}#cvf.show{display:flex}#cvf input{min-height:44px;background:#222}#cvf #cvc{width:48px;padding:2px;flex:none;border-radius:10px}#cvf #cvn{flex:1;min-width:0}#cvok{background:var(--on);color:#111}
 #cvl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:auto;max-height:60vh}
 #cvl button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;background:#222}
@@ -227,7 +227,7 @@ body.mini header{padding-block:8px}
     <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
-  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» создаёт твой личный цвет: его видишь только ты, остальные видят на этих клетках самый похожий общий цвет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="cln" maxlength="16" placeholder="Название нового цвета" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» создаёт твой личный цвет: его видишь только ты, остальные видят на этих клетках самый похожий общий цвет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
   <div class="panel" id="cdp" role="dialog" aria-label="Удалить цвет"><span id="cdt"></span><div id="cdpal"></div><div class="row"><button id="cdy" class="red">Удалить</button><button id="cdn">Отмена</button></div></div>
   <div class="panel" id="rcp" role="dialog" aria-label="Перекрасить область"><span id="rct"></span><div id="rcpal"></div><div class="row"><button id="rcy">Перекрасить</button><button id="rcn">Отмена</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
@@ -902,13 +902,17 @@ $('cl').onclick=()=>{
   if($('clp').classList.contains('show'))return $('clp').classList.remove('show');
   clDraft=VIS().map(id=>({id,name:dn(id)}));$('clf').classList.remove('show');clRender();$('clp').classList.add('show')};
 $('cver').textContent='Версия сайта: '+MYVER+'. Убрать цвет: правая кнопка мыши (на телефоне — зажать цвет в панели).';$('clx').onclick=()=>saveMine(false);
-$('cla').onclick=()=>{$('clf').classList.toggle('show');if($('clf').classList.contains('show'))$('cln').focus()};
+$('clc').oninput=()=>{$('clh').value=$('clc').value};
+$('clh').oninput=()=>{let v=$('clh').value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))$('clc').value=v.toLowerCase()};
+$('cla').onclick=()=>{$('clh').value=$('clc').value;$('clf').classList.toggle('show');if($('clf').classList.contains('show'))$('cln').focus()};
 $('clf').addEventListener('submit',e=>{e.preventDefault();
-  const name=$('cln').value.trim().slice(0,16),hex=$('clc').value.toLowerCase();
+  const name=$('cln').value.trim().slice(0,16);let hex=$('clh').value.trim().toLowerCase();if(hex&&hex[0]!=='#')hex='#'+hex;
+  if(!/^#[0-9a-f]{6}$/.test(hex))return say('Код цвета нужен вида #dbffeb');
   if(!name)return say('Напиши название цвета');
   if(Object.keys(CUS).length>=32)return say('Слишком много своих цветов');
   let id=100;while(CUS[id])id++;
   CUS[id]={name,hex,px:pxOf(hex)};MINE.custom.push({id,name,hex});
+  try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   clDraft.push({id,name});sel=id;
   $('cln').value='';$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;say('Свой цвет «'+name+'» добавлен: его видишь только ты. Остальным он покажется ближайшим общим цветом')});
 function saveMine(msg){
