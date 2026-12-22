@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-w">
+<meta name="site-version" content="2026-12-22-x">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.mini header{padding-block:8px}
     <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
-  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» создаёт твой личный цвет: его видишь только ты, остальные видят на этих клетках самый похожий общий цвет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» добавляет цвет в твою палитру. Клетки, нарисованные им, все видят в точном оттенке, но в палитре у других этого цвета нет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
   <div class="panel" id="cdp" role="dialog" aria-label="Удалить цвет"><span id="cdt"></span><div id="cdpal"></div><div class="row"><button id="cdy" class="red">Удалить</button><button id="cdn">Отмена</button></div></div>
   <div class="panel" id="rcp" role="dialog" aria-label="Перекрасить область"><span id="rct"></span><div id="rcpal"></div><div class="row"><button id="rcy">Перекрасить</button><button id="rcn">Отмена</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
@@ -253,10 +253,11 @@ let sel=0;try{const v=+localStorage.getItem('galochka-color');if(v>=0&&v<PAL.len
 const fmt=n=>n.toLocaleString('ru-RU');
 // личные цвета: есть только в этом браузере. На общее поле пишется самый похожий общий цвет, а свой точный оттенок видит только владелец
 const CUS={};                                    // id(>=100) -> {name,hex,px}
-const OV=new Map();                              // клетка -> {c: id личного цвета, b: общий цвет, который записан в базе}
-try{const o=JSON.parse(localStorage.getItem('galochka-ov')||'[]');if(Array.isArray(o))o.forEach(x=>{if(Array.isArray(x)&&x.length===3)OV.set(x[0],{c:x[1],b:x[2]})})}catch(e){}
-let ovT=0;function ovSave(){clearTimeout(ovT);ovT=setTimeout(()=>{try{localStorage.setItem('galochka-ov',JSON.stringify([...OV].map(([i,o])=>[i,o.c,o.b])))}catch(e){}},400)}
-const ovOf=i=>{const o=OV.size&&OV.get(i);return o&&CUS[o.c]&&get(i)&&getC(i)===o.b?o:null};
+const OV=new Map();                              // клетка -> {hex,px,b: общий цвет, записанный в базе}; грузится из таблицы px, видна всем
+let LOCALOV=[];try{const o=JSON.parse(localStorage.getItem('galochka-ov')||'[]');if(Array.isArray(o))LOCALOV=o.filter(x=>Array.isArray(x)&&x.length===3)}catch(e){}
+function ovSave(){}
+const ovOf=i=>{const o=OV.size&&OV.get(i);return o&&get(i)&&getC(i)===o.b?o:null};
+const ovPut=(cell,rgb,b)=>{const hex='#'+(rgb>>>0).toString(16).padStart(6,'0');OV.set(cell,{hex,px:pxOf(hex),b})};
 const HX=k=>k>=100?(CUS[k]?CUS[k].hex:'#888888'):PAL[k][1];
 function nearestG(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;let best=ORD[0],bd=1e9;
   for(const k of ORD){const m=parseInt(PAL[k][1].slice(1),16),d=((m>>16)-r)**2+((m>>8&255)-g)**2+((m&255)-b)**2;if(d<bd){bd=d;best=k}}return best}
@@ -301,7 +302,7 @@ function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function rebuildOff(){
   for(let w=0;w<words.length;w++){const v=words[w],b=w<<5;
     if(v===0){px32.fill(pxOff,b,b+32);continue}
-    for(let k=0;k<32;k++){const o=(v>>>k)&1?ovOf(b+k):null;px32[b+k]=(v>>>k)&1?(o?CUS[o.c].px:PX[getC(b+k)]):pxOff}}
+    for(let k=0;k<32;k++){const o=(v>>>k)&1?ovOf(b+k):null;px32[b+k]=(v>>>k)&1?(o?o.px:PX[getC(b+k)]):pxOff}}
   octx.putImageData(img,0,0);offDirty=false;
 }
 function drawField(){
@@ -319,17 +320,17 @@ function drawField(){
   const rect=(x,y)=>rr?ctx.roundRect(x,y,sz,sz,rr):ctx.rect(x,y,sz,sz);
   const groups=PAL.map(()=>[]),ex={};
   ctx.beginPath();
-  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=ovOf(i);if(o)(ex[o.c]||(ex[o.c]=[])).push(x,y);else groups[getC(i)].push(x,y)}else rect(x,y)}}
+  for(let r=r0;r<r1;r++){const y=(r-cy)*s+pad;for(let c=c0;c<c1;c++){const i=r*W+c,x=(c-cx)*s+pad;if(get(i)){const o=ovOf(i);if(o)(ex[o.hex]||(ex[o.hex]=[])).push(x,y);else groups[getC(i)].push(x,y)}else rect(x,y)}}
   ctx.fillStyle=col.box;ctx.fill();
   groups.forEach((g,k)=>{if(!g.length)return;ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=PAL[k][1];ctx.fill()});
-  for(const c in ex){const g=ex[c];ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=CUS[c].hex;ctx.fill()}
+  for(const c in ex){const g=ex[c];ctx.beginPath();for(let j=0;j<g.length;j+=2)rect(g[j],g[j+1]);ctx.fillStyle=c;ctx.fill()}
   if(s>=14){
     ctx.lineWidth=Math.max(1.5,sz*.13);ctx.lineCap=ctx.lineJoin='round';
     for(const ink of['#111','#fff']){
       ctx.beginPath();
       groups.forEach((g,k)=>{if(PAL[k][2]!==ink)return;for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];
         ctx.moveTo(x+sz*.2,y+sz*.53);ctx.lineTo(x+sz*.42,y+sz*.74);ctx.lineTo(x+sz*.8,y+sz*.28)}});
-      for(const c in ex){if(inkFor(CUS[c].hex)!==ink)continue;const g=ex[c];for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];
+      for(const c in ex){if(inkFor(c)!==ink)continue;const g=ex[c];for(let j=0;j<g.length;j+=2){const x=g[j],y=g[j+1];
         ctx.moveTo(x+sz*.2,y+sz*.53);ctx.lineTo(x+sz*.42,y+sz*.74);ctx.lineTo(x+sz*.8,y+sz*.28)}}
       ctx.strokeStyle=ink;ctx.stroke();
     }
@@ -584,7 +585,7 @@ function clickAt(x,y){
   if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
   if(r*W+c===goldCell)return claimGold(goldCell);
   if(pip){const i=r*W+c;if(!get(i))return say('Пустая клетка: нажми на галочку, у которой есть цвет');
-    {const o=ovOf(i);sel=o?o.c:getC(i)}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel));return}
+    {const o=ovOf(i);sel=getC(i);if(o){const f=Object.keys(CUS).find(k=>CUS[k].hex===o.hex);if(f)sel=+f}}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel));return}
   toggle(r*W+c);
 }
 
@@ -600,9 +601,9 @@ function toggle(i){
   const w=i>>>5,k=i>>>3,mask=1<<(i&31),was=get(i),wasC=getC(i);
   const gsel=sel>=100&&CUS[sel]?nearestG(CUS[sel].hex):(sel>=100?0:sel);   // что пишется в общую базу
   const wasO=ovOf(i),prevO=OV.get(i);
-  const off_=was&&(sel>=100?(wasO&&wasO.c===sel):(wasC===sel&&!wasO));        // своя галочка — снимаем, чужого цвета — перекрашиваем
-  if(off_){words[w]&=~mask;count--;OV.delete(i)}else{if(!was)count++;words[w]|=mask;setC(i,gsel);if(sel>=100&&CUS[sel])OV.set(i,{c:sel,b:gsel});else OV.delete(i)}
-  ovSave();
+  const off_=was&&(sel>=100?(wasO&&CUS[sel]&&wasO.hex===CUS[sel].hex):(wasC===sel&&!wasO));        // своя галочка — снимаем, чужого цвета — перекрашиваем
+  if(off_){words[w]&=~mask;count--;OV.delete(i)}else{if(!was)count++;words[w]|=mask;setC(i,gsel);if(sel>=100&&CUS[sel])OV.set(i,{hex:CUS[sel].hex,px:CUS[sel].px,b:gsel});else OV.delete(i)}
+  const nowO=OV.get(i)||null;
   stats();offDirty=true;req();
   if(!sb)return;
   inc(pendW,w);inc(pendC,k);
@@ -610,10 +611,12 @@ function toggle(i){
   sb.rpc('tap',args).then(({data,error})=>{
     const nw=dec(pendW,w),nc=dec(pendC,k);
     if(error){
-      if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);if(prevO)OV.set(i,prevO);else OV.delete(i);ovSave();
+      if(was)words[w]|=mask;else words[w]&=~mask;setC(i,wasC);if(prevO)OV.set(i,prevO);else OV.delete(i);
       const em=error.message||'';
       say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
     }else if(data){
+      if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b]}).then(()=>{},()=>{});
+      else if(prevO)sb.rpc('del_px',{p_cells:[i]}).then(()=>{},()=>{});
       if(!nw&&typeof data.w==='number')words[w]=data.w>>>0;
       if(!nc&&typeof data.c==='number')cols[k]=data.c>>>0;
       if(data.me)setMe(data.me);
@@ -689,6 +692,20 @@ async function loadTable(t,fn){
     if(error)throw error;data.forEach(fn);if(data.length<1000)break;
   }
 }
+async function loadPx(){
+  try{for(let from=0;;from+=1000){
+    const {data,error}=await sb.from('px').select('cell,rgb,base').order('cell').range(from,from+999);
+    if(error)throw error;data.forEach(r=>ovPut(r.cell,r.rgb,r.base));if(data.length<1000)break}
+    changed();return true}catch(e){return false}}
+async function migratePx(){                         // один раз: переносим оттенки, нарисованные в этом браузере раньше, в общую базу
+  if(!LOCALOV.length)return;
+  const ids=Object.keys(CUS);if(!ids.length&&!MINE.custom.length)return;
+  const list=[];for(const [cell,c,b] of LOCALOV){const col=CUS[c];if(col&&get(cell)&&getC(cell)===b&&!OV.has(cell))list.push([cell,parseInt(col.hex.slice(1),16),b])}
+  let ok=true;
+  for(let j=0;j<list.length;j+=400){const p=list.slice(j,j+400);
+    const {error}=await sb.rpc('set_px',{p_cells:p.map(x=>x[0]),p_rgb:p.map(x=>x[1]),p_base:p.map(x=>x[2])});
+    if(error){ok=false;break}p.forEach(x=>ovPut(x[0],x[1],x[2]))}
+  if(ok){LOCALOV=[];try{localStorage.setItem('galochka-ov','[]')}catch(e){}changed();if(list.length)say('Оттенки твоих рисунков теперь видны всем ('+list.length+' клеток)')}}
 async function connect(){
   if(SUPABASE_URL==='ВСТАВЬ_СЮДА'){status('off','База не подключена — галочки видишь только ты (см. инструкцию)');return}
   if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
@@ -697,12 +714,14 @@ async function connect(){
   ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'palette'},()=>loadPalette())
+    .on('postgres_changes',{event:'*',schema:'public',table:'px'},p=>{if(p.eventType==='DELETE'){const o=p.old&&p.old.cell;if(o!=null)OV.delete(o)}else if(p.new)ovPut(p.new.cell,p.new.rgb,p.new.base);changed()})
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
       if(st==='SUBSCRIBED'){
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
+        loadPx().then(ok=>{if(ok)migratePx()});
         ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
@@ -844,7 +863,7 @@ function palette(){
 function dropColor(k){
   if(VIS().length<=1)return say('Нельзя убрать последний цвет');
   const name=dn(k);
-  if(k>=100){delete CUS[k];for(const [i,o] of [...OV])if(o.c===k)OV.delete(i);ovSave();offDirty=true;req()}
+  if(k>=100){delete CUS[k]}
   const keep=VIS().filter(x=>x!==k);
   MINE={order:allMine().filter(x=>x!==k),hide:k<100?MINE.hide.concat(k):MINE.hide.filter(x=>x!==k),names:MINE.names,custom:Object.keys(CUS).map(c=>({id:+c,name:CUS[c].name,hex:CUS[c].hex}))};
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
@@ -914,15 +933,15 @@ $('clf').addEventListener('submit',e=>{e.preventDefault();
   CUS[id]={name,hex,px:pxOf(hex)};MINE.custom.push({id,name,hex});
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   clDraft.push({id,name});sel=id;
-  $('cln').value='';$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;say('Свой цвет «'+name+'» добавлен: его видишь только ты. Остальным он покажется ближайшим общим цветом')});
+  $('cln').value='';$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;say('Свой цвет «'+name+'» добавлен в твою палитру. Клетки этим цветом видят все точно, но в их палитре его нет')});
 function saveMine(msg){
   if(!clDraft.length)return;
   const keep=new Set(clDraft.map(d=>d.id)),names={};
   clDraft.forEach(d=>{const t=(d.name||'').trim().slice(0,16);if(d.id>=100){if(CUS[d.id])CUS[d.id].name=t||CUS[d.id].name}else if(t&&t!==PAL[d.id][0])names[d.id]=t});
-  Object.keys(CUS).forEach(k=>{if(!keep.has(+k)){delete CUS[k];for(const [i,o] of [...OV])if(o.c===+k)OV.delete(i)}});
+  Object.keys(CUS).forEach(k=>{if(!keep.has(+k))delete CUS[k]});
   MINE={order:clDraft.map(d=>d.id),hide:ORD.filter(k=>!keep.has(k)),names,custom:Object.keys(CUS).map(k=>({id:+k,name:CUS[k].name,hex:CUS[k].hex}))};
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
-  ovSave();offDirty=true;req();
+  offDirty=true;req();
   if(!keep.has(sel))sel=VIS()[0];
   palette();$('clp').classList.remove('show');if(msg)say('Твоя палитра сохранена')}
 $('cls').onclick=()=>saveMine(true);
