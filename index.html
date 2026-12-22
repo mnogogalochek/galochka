@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z6">
+<meta name="site-version" content="2026-12-22-z7">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,6 +123,14 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd.show{display:flex}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
+/* новогодний режим */
+#nyb,#nys,#nyg{display:none}.ny #nyb{display:inline-flex;font-variant-numeric:tabular-nums;white-space:nowrap}.ny #nyb.off{opacity:.65}
+.ny #nys,.ny #nyg{display:block;position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#msg{z-index:5}.ny #msg{top:40px}
+#nys{width:100%;height:100%}#nyg{right:0;height:34px;overflow:hidden}#nyg svg{display:block}
+#nyg circle{animation:nyl 1.6s ease-in-out infinite alternate}#nyg .b{animation-delay:-1.6s}
+@keyframes nyl{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#nyg circle{animation:none}}
 #plp{width:min(480px,calc(100vw - 24px))}.phd{display:flex;gap:8px;align-items:center}.phd h2{margin:0;flex:1;min-width:0;font:700 18px Unbounded,sans-serif;overflow-wrap:anywhere}
 #plm,#pla{display:grid;gap:8px}#plp .row{display:flex;gap:6px}#plp .row button{flex:1;padding:0 4px;white-space:nowrap}#plm button.on,#plw{background:var(--on);color:#111}#plq{width:100%}
 #plg{background:#ffd60a;color:#111}#plw{background:#fff!important;color:#1630d6!important}
@@ -187,7 +195,7 @@ body.mini header{padding-block:8px}
 <body>
 <header>
   <div class="top">
-    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail" title="Личные сообщения"><span>Сообщения</span><i></i></button><button id="dma" class="mail adm" title="Проверить личные сообщения">Личка (проверка)</button></div>
+    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail" title="Личные сообщения"><span>Сообщения</span><i></i></button><button id="nyb" class="mail" title="Включить или выключить снег"><span id="nyt"></span></button><button id="dma" class="mail adm" title="Проверить личные сообщения">Личка (проверка)</button></div>
     <h1>Миллион галочек <span class="by">by ilia</span></h1></div>
     <div class="num"><span id="cnt">0</span><small>из 1 000 000</small></div>
   </div>
@@ -218,6 +226,7 @@ body.mini header{padding-block:8px}
 </header>
 <main>
   <canvas id="cv" aria-label="Поле из миллиона галочек. Нажмите на квадрат, чтобы поставить или убрать галочку."></canvas>
+  <canvas id="nys" aria-hidden="true"></canvas><div id="nyg" aria-hidden="true"></div>
   <div id="pos">Выбери цвет и нажми на клетку · колёсико — приблизить</div>
   <div id="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button></div>
   <div id="msg"></div>
@@ -1126,6 +1135,41 @@ $('plo').onclick=async()=>{const b=$('plo'),x=plWho,on=!x.banned;
   if(error){if(!keyErr(error))say('Не получилось');return}
   x.banned=on;if(plWho===x)plInfo();say(on?x.nick+' забанен: ставить галочки больше не может':x.nick+' разбанен')};
 setInterval(()=>{if(plOn()&&!plWho&&plF==='online'&&!document.hidden)plLoad(false,true)},20000);
+
+// ---------- новогодний режим: сам включается 1 декабря и выключается 11 января ----------
+{const f0=new Date(),yr=f0.getFullYear()+(f0.getMonth()===11?1:0),NY=new Date(yr,0,1).getTime();       // полночь по часам посетителя
+const live=()=>{const t=Date.now();return t>=new Date(yr-1,11,1).getTime()&&t<new Date(yr,0,11).getTime()};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let snow=!calm,fl=[],last=0,party=false,sw=0,sh=0;try{const v=localStorage.getItem('galochka-snow');if(v)snow=v==='1'}catch(e){}
+const sc=$('nys'),g=sc.getContext('2d'),two=n=>String(n).padStart(2,'0');
+const mk=y=>({x:Math.random()*sw,y,r:1.6+Math.random()*2.6,v:18+Math.random()*32,p:Math.random()*6.3,h:''});
+function lay(){                                    // размеры, снежинки и лампочки под ширину экрана
+  const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h||(w===sw&&h===sh))return;const nw=w!==sw;sw=w;sh=h;
+  const d=Math.min(devicePixelRatio||1,2);sc.width=w*d;sc.height=h*d;g.setTransform(d,0,0,d,0,0);
+  if(party)return;fl=Array.from({length:Math.round(Math.min(90,w*h/9000))},()=>mk(Math.random()*h));
+  if(!nw)return;const n=Math.max(4,Math.round(w/130)),st=w/n,C=['#ff3b30','#ffd60a','#34c759','#ff6fb5','#ff9500'];let path='M0 2',b='',k=0;
+  for(let i=0;i<n;i++){const x=i*st;path+=`Q${x+st/2} 26 ${x+st} 2`;
+    for(const t of[.14,.38,.62,.86]){const y=2*(1-t)*(1-t)+52*t*(1-t)+2*t*t,c=C[k%5];b+=`<rect x="${x+st*t-2}" y="${y-1}" width="4" height="5" rx="1" fill="#0b1440"/><circle class="${k++%2?'b':''}" cx="${x+st*t}" cy="${y+8}" r="5" fill="${c}" stroke="#fff" stroke-width="1.2"/>`}}
+  $('nyg').innerHTML=`<svg width="${w}" height="34"><path d="${path}" fill="none" stroke="#0b1440" stroke-width="2"/>${b}</svg>`}
+function fall(t){
+  if(!document.body.classList.contains('ny')||(!snow&&!party)){last=0;g.clearRect(0,0,sw,sh);run=false;return}
+  requestAnimationFrame(fall);if(t-last<30)return;const dt=Math.min(.1,(t-last)/1000);last=t;
+  g.clearRect(0,0,sw,sh);if($('tl').classList.contains('show')||SHOW)return;
+  for(const f of fl){f.y+=f.v*dt;f.p+=dt;const x=f.x+Math.sin(f.p)*12;if(f.y>sh+8&&!party)Object.assign(f,mk(-8));
+    if(f.h){g.fillStyle=f.h;g.save();g.translate(x,f.y);g.rotate(f.p*3);g.fillRect(-4,-2.5,8,5);g.restore();continue}
+    g.beginPath();g.arc(x,f.y,f.r,0,6.3);g.fillStyle='#fff';g.fill();g.lineWidth=1;g.strokeStyle='rgba(70,100,215,.6)';g.stroke()}
+  if(party&&fl.every(f=>f.y>sh)){party=false;sw=0;lay()}}
+let run=false;const go=()=>{if(!run&&(snow||party)){run=true;last=0;requestAnimationFrame(fall)}};
+function boom(){party=true;const C=['#ff3b30','#ffd60a','#34c759','#ff6fb5','#1e6bff'];fl=Array.from({length:120},(_,i)=>({...mk(-Math.random()*sh*.8-10),v:120+Math.random()*120,h:C[i%5]}));go();say('С Новым '+yr+' годом!')}
+let was=Date.now()<NY;
+function tick(){
+  const on=live();document.body.classList.toggle('ny',on);if(!on)return;lay();go();
+  const d=NY-Date.now();if(d<=0){$('nyt').textContent='С Новым '+yr+' годом!';if(was){was=false;if(!calm)boom();else say('С Новым '+yr+' годом!')}return}
+  const S=Math.ceil(d/1000),D=Math.floor(S/86400);
+  $('nyt').textContent=(innerWidth<=600?'До НГ ':'До Нового года ')+(D?D+' д ':'')+two(Math.floor(S/3600)%24)+':'+two(Math.floor(S/60)%60)+':'+two(S%60)}
+const mark=()=>$('nyb').classList.toggle('off',!snow);
+$('nyb').onclick=()=>{snow=!snow;try{localStorage.setItem('galochka-snow',snow?'1':'0')}catch(e){}mark();go();say(snow?'Снег включён':'Снег выключен')};
+mark();tick();setInterval(tick,1000);new ResizeObserver(lay).observe(sc)}
 
 colors();resize();stats();connect();
 }
