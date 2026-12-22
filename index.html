@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-a">
+<meta name="site-version" content="2026-12-22-c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,9 +45,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);transform:scale(1.08)}
 #msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.show{opacity:1}
-#er,#rf,#wt,#wts,#pk,#cz,#czp,#czg,#czx,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
+#er,#rf,#wt,#wts,#pk,#cz,#czp,#cze,#czn,#czg,#czx,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
 #cz.on{background:#ff3b30;color:#fff}#czp.on{background:#ff3d7f;color:#fff}
-.admin #er,.admin #rf,.admin #wt,.admin #cz,.admin #czp,.admin #czg,.admin #czx,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
+.admin #er,.admin #rf,.admin #wt,.admin #cz,.admin #czp,.admin #cze,.admin #czn,.admin #czg,.admin #czx,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
 #top,#bkp,#mep{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
 /* окна-колонки никогда не переносят кнопки вбок: длинный список прокручивается внутри */
 #top,#bkp,#mep,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
@@ -112,7 +112,7 @@ body.mini header{padding-block:8px}
 #admt{display:none!important}
 @media(max-width:600px){
   .admin #admt{display:inline-block!important}
-  body:not(.admopen) :is(#cz,#czp,#czg,#czx,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  body:not(.admopen) :is(#cz,#czp,#cze,#czn,#czg,#czx,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
   header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
   .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
@@ -157,8 +157,10 @@ body.mini header{padding-block:8px}
     <button id="bk" class="adm" title="Резервные копии поля">Копии</button>
     <button id="lo" class="adm" title="Забыть ключ админа в этом браузере">Выйти из админа</button>
     <button id="wt" class="on" title="Показывать, где ставят и стирают">Наблюдение: вкл</button>
-    <button id="cz" title="Цензура: точные копии запомненных рисунков стираются сами, похожие подсвечиваются красным">Цензура: выкл</button>
+    <button id="cz" title="Цензура: копии и похожие на запомненные рисунки подсвечиваются красным (сами не стираются)">Цензура: выкл</button>
     <button id="czp" title="Выдели рамкой рисунок, который нужно стирать">В цензуру</button>
+    <button id="cze" title="Стереть только то красное место, к которому ты перешёл">Стереть это</button>
+    <button id="czn" title="Это нормальный рисунок: убрать из красных, больше не подсвечивать">Это не то</button>
     <button id="czg" title="Перейти к следующему красному месту">К красным</button>
     <button id="czx" title="Забыть все запомненные рисунки">Забыть рисунки</button>
     <span id="wts" class="soft"></span>
@@ -472,8 +474,9 @@ $('rf').onclick=fresh;$('updb').onclick=fresh;
 $('admt').onclick=()=>{const o=document.body.classList.toggle('admopen');$('admt').textContent=o?'Админ ▴':'Админ ▾'};
 $('lo').onclick=()=>{try{localStorage.removeItem('galochka-key')}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 // ---------- цензура (только админ, пока открыта страница админа) ----------
-// Образцы хранятся в этом браузере. Точная копия образца (даже повёрнутая или отражённая) стирается сама,
-// заменяясь фоном вокруг; похожая (до ~15% отличий) только подсвечивается красным и не стирается.
+// Образцы хранятся в этом браузере. Копии образца (в том числе повёрнутые и отражённые) и похожие на него места
+// только подсвечиваются красным. Админ обходит их кнопкой «К красным» и по одному выбирает: «Стереть это» (перед этим
+// делается копия поля) или «Это не то» (место больше не подсвечивается).
 const CZ_CH='.0123456789a';
 let czBusy=false,czList=[],czIdx=0,czSure=0;
 const czS=i=>get(i)?getC(i):-1;
@@ -524,14 +527,7 @@ async function czScan(){
   try{
     let all=[];const fld=czField();for(const t of czList)all=all.concat(await czFind(t,fld));
     all=czDedupe(all);
-    const exact=all.filter(x=>x.m===0);czRed=all.filter(x=>x.m>0);
-    czLabel();req();
-    if(exact.length){
-      const batch=exact.slice(0,5);
-      await sb.rpc('snap_now',{pass});                  // страховка: копия поля перед стиранием
-      for(const x of batch)await czErase(x);
-      say('Цензура: стёрто рисунков: '+batch.length);
-    }
+    const skip=czSkipLoad();czRed=all.filter(x=>!skip.has(czKey(x)));czCur=-1;czLabel();req();
   }catch(e){}
   czBusy=false}
 function czCapture(){
@@ -541,15 +537,29 @@ function czCapture(){
   if(czInk(czArr({w,h,s})).length<20){say('Слишком мало: нужно хотя бы 20 клеток рисунка');return}
   if(czList.length>=20){say('Образцов уже 20: сначала нажми «Забыть рисунки»');return}
   czList.push({w,h,s});czSave();czOn=true;czLabel();
-  say(`Запомнил рисунок ${w}×${h}: такие же будут стираться, похожие — гореть красным`);czScan()}
+  say(`Запомнил рисунок ${w}×${h}: такие же и похожие будут гореть красным`);czScan()}
 $('cz').onclick=()=>{czOn=!czOn;if(!czOn)czRed=[];czLabel();req();
   if(czOn){if(!czList.length)say('Сначала нажми «В цензуру» и обведи рисунок, который надо стирать');else{say('Цензура включена');czScan()}}};
 $('czp').onclick=()=>{if(mode==='cens')return setMode('');setMode('cens');say('Обведи рамкой рисунок, который нужно стирать')};
-$('czg').onclick=()=>{if(!czRed.length)return say('Красных мест нет');const x=czRed[czIdx++%czRed.length];
-  goRect({r0:x.r,c0:x.c,r1:x.r+x.h-1,c1:x.c+x.w-1})};
+let czCur=-1;
+const czKey=x=>x.r+','+x.c+','+x.w+','+x.h;
+function czSkipLoad(){try{return new Set(JSON.parse(localStorage.getItem('galochka-cz-skip')||'[]'))}catch(e){return new Set()}}
+function czSkipAdd(k){const a=[...czSkipLoad(),k].slice(-500);try{localStorage.setItem('galochka-cz-skip',JSON.stringify(a))}catch(e){}}
+function czGo(){if(!czRed.length){czCur=-1;return say('Красных мест нет')}
+  czCur=(czCur+1)%czRed.length;const x=czRed[czCur];czLabel();
+  goRect({r0:x.r,c0:x.c,r1:x.r+x.h-1,c1:x.c+x.w-1});say(`Красное ${czCur+1} из ${czRed.length}: смотри и выбери «Стереть это» или «Это не то»`)}
+$('czg').onclick=czGo;
+function czDrop(){czRed.splice(czCur,1);czCur=czRed.length?czCur-1:-1;czLabel();req()}
+$('cze').onclick=async()=>{
+  if(czCur<0||!czRed[czCur])return say('Сначала нажми «К красным» и посмотри на место');
+  if(czBusy)return;czBusy=true;const x=czRed[czCur];
+  try{await sb.rpc('snap_now',{pass});await czErase(x);czDrop();say('Стёрто (копия поля сохранена). Дальше — «К красным»')}
+  catch(e){say('Не получилось стереть, попробуй ещё раз')}
+  czBusy=false};
+$('czn').onclick=()=>{if(czCur<0||!czRed[czCur])return say('Сначала нажми «К красным»');czSkipAdd(czKey(czRed[czCur]));czDrop();say('Больше это место подсвечиваться не будет')};
 $('czx').onclick=()=>{if(!czList.length)return say('Запомненных рисунков нет');
   if(Date.now()-czSure>4000){czSure=Date.now();return say('Нажми ещё раз за 4 секунды, чтобы забыть все рисунки')}
-  czList=[];czRed=[];czSave();czOn=false;czLabel();req();say('Все рисунки забыты, цензура выключена')};
+  czList=[];czRed=[];czCur=-1;czSave();czOn=false;czLabel();req();say('Все рисунки забыты, цензура выключена')};
 setInterval(()=>{if(czOn)czScan()},30000);
 czLoad();czLabel();
 // ---------- конец цензуры ----------
