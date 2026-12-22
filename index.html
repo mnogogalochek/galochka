@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-t">
+<meta name="site-version" content="2026-12-22-u">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.mini header{padding-block:8px}
     <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
-  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» создаёт твой личный цвет: его видишь только ты, остальные видят на этих клетках самый похожий общий цвет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="cln" maxlength="16" placeholder="Название нового цвета" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» создаёт твой личный цвет: его видишь только ты, остальные видят на этих клетках самый похожий общий цвет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="cln" maxlength="16" placeholder="Название нового цвета" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
   <div class="panel" id="cdp" role="dialog" aria-label="Удалить цвет"><span id="cdt"></span><div id="cdpal"></div><div class="row"><button id="cdy" class="red">Удалить</button><button id="cdn">Отмена</button></div></div>
   <div class="panel" id="rcp" role="dialog" aria-label="Перекрасить область"><span id="rct"></span><div id="rcpal"></div><div class="row"><button id="rcy">Перекрасить</button><button id="rcn">Отмена</button></div></div>
   <div class="panel" id="ask"><span id="askt"></span><button class="red" id="asky">Стереть</button><button id="askn">Отмена</button></div>
@@ -879,7 +879,7 @@ function clRender(){const L=$('cll');L.textContent='';
     up.onclick=()=>{if(i>0){[clDraft[i-1],clDraft[i]]=[clDraft[i],clDraft[i-1]];clRender()}};
     dn2.onclick=()=>{if(i<clDraft.length-1){[clDraft[i+1],clDraft[i]]=[clDraft[i],clDraft[i+1]];clRender()}};
     const del=document.createElement('button');del.className='del';del.textContent='✕';del.setAttribute('aria-label','Убрать цвет');
-    del.onclick=()=>{if(clDraft.length<=1)return say('Нельзя убрать последний цвет');clDraft=clDraft.filter(x=>x!==d);clRender()};
+    del.onclick=()=>{if(clDraft.length<=1)return say('Нельзя убрать последний цвет');dropColor(d.id);clDraft=clDraft.filter(x=>x!==d);clRender()};   // убирается сразу и в панели, и в этом списке
     row.append(pick,nm,hx,up,dn2,del);L.append(row)})}
 function cvOpen(){
   const L=$('cvl');L.textContent='';
@@ -901,7 +901,7 @@ $('cvf').addEventListener('submit',async e=>{e.preventDefault();
 $('cl').onclick=()=>{
   if($('clp').classList.contains('show'))return $('clp').classList.remove('show');
   clDraft=VIS().map(id=>({id,name:dn(id)}));$('clf').classList.remove('show');clRender();$('clp').classList.add('show')};
-$('clx').onclick=()=>$('clp').classList.remove('show');
+$('cver').textContent='Версия сайта: '+MYVER+'. Убрать цвет: правая кнопка мыши (на телефоне — зажать цвет в панели).';$('clx').onclick=()=>saveMine(false);
 $('cla').onclick=()=>{$('clf').classList.toggle('show');if($('clf').classList.contains('show'))$('cln').focus()};
 $('clf').addEventListener('submit',e=>{e.preventDefault();
   const name=$('cln').value.trim().slice(0,16),hex=$('clc').value.toLowerCase();
@@ -911,8 +911,8 @@ $('clf').addEventListener('submit',e=>{e.preventDefault();
   CUS[id]={name,hex,px:pxOf(hex)};MINE.custom.push({id,name,hex});
   clDraft.push({id,name});sel=id;
   $('cln').value='';$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;say('Свой цвет «'+name+'» добавлен: его видишь только ты. Остальным он покажется ближайшим общим цветом')});
-$('cls').onclick=()=>{
-  if(!clDraft.length)return say('Оставь хотя бы один цвет');
+function saveMine(msg){
+  if(!clDraft.length)return;
   const keep=new Set(clDraft.map(d=>d.id)),names={};
   clDraft.forEach(d=>{const t=(d.name||'').trim().slice(0,16);if(d.id>=100){if(CUS[d.id])CUS[d.id].name=t||CUS[d.id].name}else if(t&&t!==PAL[d.id][0])names[d.id]=t});
   Object.keys(CUS).forEach(k=>{if(!keep.has(+k)){delete CUS[k];for(const [i,o] of [...OV])if(o.c===+k)OV.delete(i)}});
@@ -920,7 +920,8 @@ $('cls').onclick=()=>{
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   ovSave();offDirty=true;req();
   if(!keep.has(sel))sel=VIS()[0];
-  palette();$('clp').classList.remove('show');say('Твоя палитра сохранена')};
+  palette();$('clp').classList.remove('show');if(msg)say('Твоя палитра сохранена')}
+$('cls').onclick=()=>saveMine(true);
 
 colors();resize();stats();connect();
 }
