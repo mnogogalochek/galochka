@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-g">
+<meta name="site-version" content="2026-12-22-h">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,14 +45,12 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);transform:scale(1.08)}
 #msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;padding:8px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.show{opacity:1}
-#er,#rf,#wt,#wts,#pk,#cz,#czp,#czl,#cze,#czn,#czg,#czx,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
-@media(pointer:coarse){.admin :is(#cz,#czp,#czl,#cze,#czn,#czg,#czx){display:none!important}}
-#cz.on{background:#ff3b30;color:#fff}#czp.on{background:#ff3d7f;color:#fff}
-.admin #er,.admin #rf,.admin #wt,.admin #cz,.admin #czp,.admin #czl,.admin #cze,.admin #czn,.admin #czg,.admin #czx,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
-#top,#bkp,#mep,#czpn{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
+#er,#rf,#wt,#wts,#pk,.adm{display:none}#pk.on{background:#ffd60a;color:#111}#wt.on{background:#3dff8a;color:#111}#er.on{background:#ff3d7f;color:#fff}
+.admin #er,.admin #rf,.admin #wt,.admin #wts,.admin #pk,.admin .adm{display:inline-block}
+#top,#bkp,#mep{flex-direction:column;align-items:stretch;min-width:min(360px,calc(100vw - 24px))}
 /* окна-колонки никогда не переносят кнопки вбок: длинный список прокручивается внутри */
-#top,#bkp,#mep,#czpn,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
-#chl,#dml,#bkl,#topl,#czpl,#rec{flex:1 1 auto;min-height:60px;overflow:auto}
+#top,#bkp,#mep,#chat,#dmp{flex-wrap:nowrap;max-height:calc(100% - 28px);overflow:hidden}
+#chl,#dml,#bkl,#topl,#rec{flex:1 1 auto;min-height:60px;overflow:auto}
 #mep h2{margin:4px 0 0;font:700 18px Unbounded,sans-serif}
 #nkf input{flex:1;background:#222}
 #rec{display:grid;gap:6px}#rec .item b{font-size:18px}
@@ -113,7 +111,7 @@ body.mini header{padding-block:8px}
 #admt{display:none!important}
 @media(max-width:600px){
   .admin #admt{display:inline-block!important}
-  body:not(.admopen) :is(#cz,#czp,#czl,#cze,#czn,#czg,#czx,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  body:not(.admopen) :is(#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
   header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
   .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
@@ -158,13 +156,6 @@ body.mini header{padding-block:8px}
     <button id="bk" class="adm" title="Резервные копии поля">Копии</button>
     <button id="lo" class="adm" title="Забыть ключ админа в этом браузере">Выйти из админа</button>
     <button id="wt" class="on" title="Показывать, где ставят и стирают">Наблюдение: вкл</button>
-    <button id="cz" title="Цензура: копии и похожие на запомненные рисунки подсвечиваются красным (сами не стираются)">Цензура: выкл</button>
-    <button id="czp" title="Выдели рамкой рисунок, который нужно стирать">В цензуру</button>
-    <button id="czl" title="Показать, какие рисунки сейчас в цензуре">Рисунки цензуры</button>
-    <button id="cze" title="Стереть только то красное место, к которому ты перешёл">Стереть это</button>
-    <button id="czn" title="Это нормальный рисунок: убрать из красных, больше не подсвечивать">Это не то</button>
-    <button id="czg" title="Перейти к следующему красному месту">К красным</button>
-    <button id="czx" title="Забыть все запомненные рисунки">Забыть рисунки</button>
     <span id="wts" class="soft"></span>
     <form id="jump"><input id="jn" type="number" min="1" max="1000000" placeholder="№ галочки" aria-label="Перейти к галочке номер"><button>Найти</button></form>
     <span id="st"><b></b><span id="stt">Подключаюсь к общему полю…</span></span>
@@ -181,7 +172,6 @@ body.mini header{padding-block:8px}
   <div id="upd" role="status"><span>Сайт обновился</span><button id="updb">Обновить</button></div>
   <div class="panel" id="top" role="dialog" aria-label="Топ-3 рисунка"><h2>Топ-3 рисунка</h2><div id="topl"></div><button id="topx">Закрыть</button></div>
   <div class="panel" id="plc"><span id="plct"></span><input id="plcn" maxlength="40" placeholder="Название (можно пусто)" aria-label="Название рисунка"><button data-k="1">1 место</button><button data-k="2">2 место</button><button data-k="3">3 место</button><button id="plcx">Отмена</button></div>
-  <div class="panel" id="czpn" role="dialog" aria-label="Рисунки цензуры"><h2>Рисунки цензуры</h2><p class="soft" style="margin:0">Их копии и похожие места подсвечиваются красным. Сами они не стираются: ты решаешь по одному.</p><div id="czpl"></div><button id="czpx">Закрыть</button></div>
   <div class="panel" id="bkp" role="dialog" aria-label="Резервные копии"><h2>Копии поля</h2><p class="soft" style="margin:0">Сохраняются сами каждый час, хранятся 48 последних.</p><button id="bknow" class="go">Сохранить сейчас</button><div id="bkl"></div><button id="bkx">Закрыть</button></div>
   <div class="panel" id="mep" role="dialog" aria-label="Мои галочки"><h2>Мои галочки</h2>
     <form id="nkf"><input id="nk" maxlength="16" placeholder="Твой ник" aria-label="Ник" autocomplete="nickname"><button>Сохранить</button></form>
@@ -304,11 +294,6 @@ function draw(){
   }
   if(flashR){const[r0,c0,r1,c1]=flashR;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='#ffd60a';ctx.lineWidth=4;ctx.setLineDash([10,6]);
     ctx.strokeRect((c0-cx)*s-3,(r0-cy)*s-3,(c1-c0+1)*s+6,(r1-r0+1)*s+6);ctx.setLineDash([])}
-  if(pass&&fine.matches&&czOn&&czRed.length){
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2;ctx.strokeStyle='#ff1f1f';ctx.fillStyle='rgba(255,31,31,.28)';
-    for(const x of czRed){const w=x.w*s,h=x.h*s,bw=Math.max(w,10),bh=Math.max(h,10),X=(x.c-cx)*s-(bw-w)/2,Y=(x.r-cy)*s-(bh-h)/2;
-      if(X>vw||Y>vh||X+bw<0||Y+bh<0)continue;ctx.fillRect(X,Y,bw,bh);ctx.strokeRect(X,Y,bw,bh)}
-  }
   if(pass&&watch&&acts.length){
     const now=Date.now();ctx.setTransform(dpr,0,0,dpr,0,0);
     const R=Math.max(9,s*.75);
@@ -381,7 +366,6 @@ $('jump').addEventListener('submit',e=>{
 
 // ---------- ластик владельца ----------
 const fine=matchMedia('(pointer:fine)');
-let czOn=false,czRed=[];
 let mode='',asking=false,selA=null,selR=null,pass='',flashR=null,flashT=0;
 try{pass=localStorage.getItem('galochka-key')||''}catch(e){}
 const cell=p=>[Math.max(0,Math.min(W-1,Math.floor(cy+p.y/s))),Math.max(0,Math.min(W-1,Math.floor(cx+p.x/s)))];
@@ -397,7 +381,6 @@ addEventListener('hashchange',showAdmin);showAdmin();
 function setMode(m){mode=m;selA=null;selR=null;asking=false;$('ask').classList.remove('show');$('plc').classList.remove('show');
   $('er').classList.toggle('on',m==='erase');$('er').textContent=m==='erase'?'Ластик: выдели область':'Ластик';
   $('pk').classList.toggle('on',m==='place');$('pk').textContent=m==='place'?'Выдели рисунок рамкой':'Выбрать в топ';
-  $('czp').classList.toggle('on',m==='cens');$('czp').textContent=m==='cens'?'Выдели рисунок рамкой':'В цензуру';
   cv.classList.toggle('erase',!!m);req()}
 const setErase=on=>setMode(on?'erase':'');
 $('er').onclick=()=>{if(mode==='erase')return setMode('');setMode('erase');say('Зажми и протяни по тому, что стереть')};
@@ -405,7 +388,6 @@ $('pk').onclick=()=>{if(mode==='place')return setMode('');setMode('place');say('
 function inRect(){const[r0,c0,r1,c1]=selR;let n=0;for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)n+=get(r*W+c);return n}
 function askClear(){
   if(!selR)return;
-  if(mode==='cens'){czCapture();return}
   if(mode==='place'){const[r0,c0,r1,c1]=selR;$('plct').textContent=`Рисунок ${c1-c0+1}×${r1-r0+1}. Какое место?`;
     asking=true;$('plc').classList.add('show');$('plcn').value='';return}const n=inRect(),[r0,c0,r1,c1]=selR;
   $('askt').textContent=`Стереть ${fmt(n)} галочек в области ${c1-c0+1}×${r1-r0+1}?`;
@@ -476,109 +458,6 @@ const fresh=()=>location.replace(location.pathname+'?v='+Date.now());
 $('rf').onclick=fresh;$('updb').onclick=fresh;
 $('admt').onclick=()=>{const o=document.body.classList.toggle('admopen');$('admt').textContent=o?'Админ ▴':'Админ ▾'};
 $('lo').onclick=()=>{try{localStorage.removeItem('galochka-key')}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
-// ---------- цензура (только админ, пока открыта страница админа) ----------
-// Образцы хранятся в этом браузере. Копии образца (в том числе повёрнутые и отражённые) и похожие на него места
-// только подсвечиваются красным. Админ обходит их кнопкой «К красным» и по одному выбирает: «Стереть это» (перед этим
-// делается копия поля) или «Это не то» (место больше не подсвечивается).
-const CZ_CH='.0123456789ab';
-let czBusy=false,czList=[],czIdx=0,czSure=0;
-const czS=i=>get(i)?getC(i):-1;
-function czLoad(){try{czList=(JSON.parse(localStorage.getItem('galochka-cz')||'[]')||[]).filter(t=>t&&t.w>0&&t.h>0&&typeof t.s==='string'&&t.s.length===t.w*t.h).slice(0,20)}catch(e){czList=[]}}
-function czSave(){try{localStorage.setItem('galochka-cz',JSON.stringify(czList))}catch(e){}}
-function czArr(t){const a=new Int8Array(t.w*t.h);for(let i=0;i<a.length;i++)a[i]=Math.max(-1,CZ_CH.indexOf(t.s[i])-1);return a}
-function czRot(t){const a=new Int8Array(t.w*t.h);for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++)a[x*t.h+(t.h-1-y)]=t.a[y*t.w+x];return{w:t.h,h:t.w,a}}
-function czFlip(t){const a=new Int8Array(t.w*t.h);for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++)a[y*t.w+(t.w-1-x)]=t.a[y*t.w+x];return{w:t.w,h:t.h,a}}
-function czVariants(t){let cur={w:t.w,h:t.h,a:czArr(t)};const out=[],seen=new Set();
-  for(let f=0;f<2;f++){for(let r=0;r<4;r++){const k=cur.w+'x'+cur.h+':'+cur.a.join('');if(!seen.has(k)){seen.add(k);out.push(cur)}cur=czRot(cur)}cur=czFlip(cur)}
-  return out}
-function czDom(a){const n=new Int32Array(13);for(const x of a)n[x+1]++;let b=0;for(let i=1;i<13;i++)if(n[i]>n[b])b=i;return b-1}
-function czInk(a){const d=czDom(a),ink=[];for(let k=0;k<a.length;k++)if(a[k]!==d)ink.push(k);return ink}
-function czField(){const f=new Int8Array(W*W);for(let i=0;i<f.length;i++)f[i]=get(i)?getC(i):-1;return f}
-async function czFind(t,f){
-  f=f||czField();const res=[],freq=new Int32Array(13);for(let i=0;i<f.length;i+=7)freq[f[i]+1]++;
-  for(const v of czVariants(t)){
-    const dom=czDom(v.a),ink=czInk(v.a);if(ink.length<20)continue;
-    const step=Math.max(1,Math.floor(ink.length/16)),anc=[];
-    for(let k=0;k<ink.length;k+=step){const q=ink[k];anc.push({o:Math.floor(q/v.w)*W+q%v.w,s:v.a[q]})}
-    anc.sort((a,b)=>freq[a.s+1]-freq[b.s+1]);                 // сначала самые редкие цвета: так почти все места отсеиваются с первого раза
-    const nA=anc.length,aAllow=Math.floor(nA*.3),ao=anc.map(a=>a.o),as=anc.map(a=>a.s);
-    const allow=Math.max(3,Math.floor(ink.length*.25));
-    const cell=new Int32Array(v.w*v.h);for(let y=0;y<v.h;y++)for(let x=0;x<v.w;x++)cell[y*v.w+x]=y*W+x;
-    for(let r=0;r<=W-v.h;r++){if(r%40===0)await new Promise(q=>setTimeout(q));          // даём странице дышать
-    for(let c=0;c<=W-v.w;c++){
-      const base=r*W+c;
-      if(f[base+ao[0]]!==as[0]&&aAllow<1)continue;
-      let bad=0;for(let k=0;k<nA;k++)if(f[base+ao[k]]!==as[k]&&++bad>aAllow)break;
-      if(bad>aAllow)continue;
-      let m=0;for(let k=0;k<cell.length;k++)if(f[base+cell[k]]!==v.a[k]&&++m>allow)break;
-      if(m<=allow)res.push({r,c,w:v.w,h:v.h,m,dom,ink});
-    }}
-  }
-  return res}
-function czDedupe(res){res.sort((a,b)=>a.m-b.m);const kept=[];
-  for(const x of res){if(kept.some(k=>x.r<k.r+k.h&&k.r<x.r+x.h&&x.c<k.c+k.w&&k.c<x.c+x.w))continue;kept.push(x);if(kept.length>=200)break}
-  return kept}
-async function czErase(x){
-  const jobs=[];
-  for(const k of x.ink){const i=(x.r+Math.floor(k/x.w))*W+x.c+k%x.w,cur=czS(i);if(cur===x.dom)continue;jobs.push([i,x.dom===-1?cur:x.dom])}
-  for(let j=0;j<jobs.length;j+=12)await Promise.all(jobs.slice(j,j+12).map(([i,color])=>sb.rpc('tap',{cell:i,color,pid:PID,pass})));
-}
-function czLabel(){$('cz').textContent='Цензура: '+(czOn?'вкл':'выкл')+(czOn&&czRed.length?` · красных ${czRed.length}`:'');$('cz').classList.toggle('on',czOn);
-  $('czx').textContent=czList.length?`Забыть рисунки (${czList.length})`:'Забыть рисунки'}
-async function czScan(){
-  if(czBusy||!pass||!fine.matches||!czOn||!czList.length||!sb)return;czBusy=true;
-  try{
-    let all=[];const fld=czField();for(const t of czList)all=all.concat(await czFind(t,fld));
-    all=czDedupe(all);
-    const skip=czSkipLoad();czRed=all.filter(x=>!skip.has(czKey(x)));czCur=-1;czLabel();req();
-  }catch(e){}
-  czBusy=false}
-function czCapture(){
-  const[r0,c0,r1,c1]=selR,w=c1-c0+1,h=r1-r0+1;selA=null;selR=null;asking=false;setMode('');
-  if(w<4||h<4||w>60||h>60){say('Рамка должна быть от 4×4 до 60×60 клеток');return}
-  let s='';for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++)s+=CZ_CH[czS(y*W+x)+1];
-  if(czInk(czArr({w,h,s})).length<20){say('Слишком мало: нужно хотя бы 20 клеток рисунка');return}
-  if(czList.length>=20){say('Образцов уже 20: сначала нажми «Забыть рисунки»');return}
-  czList.push({w,h,s});czSave();czOn=true;czLabel();
-  say(`Запомнил рисунок ${w}×${h}: такие же и похожие будут гореть красным`);czScan()}
-$('cz').onclick=()=>{if(!fine.matches)return;czOn=!czOn;if(!czOn)czRed=[];czLabel();req();
-  if(czOn){if(!czList.length)say('Сначала нажми «В цензуру» и обведи рисунок, который надо стирать');else{say('Цензура включена');czScan()}}};
-$('czp').onclick=()=>{if(mode==='cens')return setMode('');setMode('cens');say('Обведи рамкой рисунок, который нужно стирать')};
-function czOpenList(){const P=$('czpn'),L=$('czpl');P.classList.add('show');L.textContent='';
-  if(!czList.length){L.textContent='Пока ничего нет. Нажми «В цензуру» и обведи рисунок.';return}
-  czList.forEach((t,n)=>{const it=document.createElement('div');it.className='item';
-    const c=document.createElement('canvas');c.width=192;c.height=144;const g=c.getContext('2d');
-    g.fillStyle='#fff';g.fillRect(0,0,192,144);const k=Math.min(192/t.w,144/t.h),ox=(192-t.w*k)/2,oy=(144-t.h*k)/2;
-    for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const v=Math.max(-1,CZ_CH.indexOf(t.s[y*t.w+x])-1);g.fillStyle=v<0||!PAL[v]?'#e3e9ff':PAL[v][1];g.fillRect(ox+x*k,oy+y*k,k+.5,k+.5)}
-    const sp=document.createElement('span');sp.textContent=`Рисунок ${n+1}: ${t.w}×${t.h}`;
-    const rm=document.createElement('button');rm.textContent='Убрать';
-    rm.onclick=()=>{czList.splice(n,1);czSave();czRed=[];czCur=-1;czLabel();req();czOpenList()};
-    it.append(c,sp,rm);L.append(it)});
-  const f=document.createElement('p');f.className='soft';f.textContent=czRed.length?`Сейчас найдено красных мест: ${czRed.length}`:(czOn?'Сейчас красных мест нет':'Цензура выключена: нажми «Цензура: выкл», чтобы искать');L.append(f)}
-$('czl').onclick=()=>$('czpn').classList.contains('show')?$('czpn').classList.remove('show'):czOpenList();
-$('czpx').onclick=()=>$('czpn').classList.remove('show');
-let czCur=-1;
-const czKey=x=>x.r+','+x.c+','+x.w+','+x.h;
-function czSkipLoad(){try{return new Set(JSON.parse(localStorage.getItem('galochka-cz-skip')||'[]'))}catch(e){return new Set()}}
-function czSkipAdd(k){const a=[...czSkipLoad(),k].slice(-500);try{localStorage.setItem('galochka-cz-skip',JSON.stringify(a))}catch(e){}}
-function czGo(){if(!czRed.length){czCur=-1;return say('Красных мест нет')}
-  czCur=(czCur+1)%czRed.length;const x=czRed[czCur];czLabel();
-  goRect({r0:x.r,c0:x.c,r1:x.r+x.h-1,c1:x.c+x.w-1});say(`Красное ${czCur+1} из ${czRed.length}: смотри и выбери «Стереть это» или «Это не то»`)}
-$('czg').onclick=czGo;
-function czDrop(){czRed.splice(czCur,1);czCur=czRed.length?czCur-1:-1;czLabel();req()}
-$('cze').onclick=async()=>{
-  if(czCur<0||!czRed[czCur])return say('Сначала нажми «К красным» и посмотри на место');
-  if(czBusy)return;czBusy=true;const x=czRed[czCur];
-  try{await sb.rpc('snap_now',{pass});await czErase(x);czDrop();say('Стёрто (копия поля сохранена). Дальше — «К красным»')}
-  catch(e){say('Не получилось стереть, попробуй ещё раз')}
-  czBusy=false};
-$('czn').onclick=()=>{if(czCur<0||!czRed[czCur])return say('Сначала нажми «К красным»');czSkipAdd(czKey(czRed[czCur]));czDrop();say('Больше это место подсвечиваться не будет')};
-$('czx').onclick=()=>{if(!czList.length)return say('Запомненных рисунков нет');
-  if(Date.now()-czSure>4000){czSure=Date.now();return say('Нажми ещё раз за 4 секунды, чтобы забыть все рисунки')}
-  czList=[];czRed=[];czCur=-1;czSave();czOn=false;czLabel();req();say('Все рисунки забыты, цензура выключена')};
-setInterval(()=>{if(czOn)czScan()},30000);
-czLoad();czLabel();
-// ---------- конец цензуры ----------
 // ---------- резервные копии (только админ) ----------
 async function openBk(){
   $('bkp').classList.add('show');const L=$('bkl');L.textContent='Загружаю…';
