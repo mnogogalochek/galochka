@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z8">
+<meta name="site-version" content="2026-12-22-z9">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,6 +123,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd.show{display:flex}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
+#txp{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));z-index:2;display:none;flex-direction:column;gap:8px;background:#111;color:#fff;padding:12px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+body.txt #txp{display:flex}body.txt #zoom,body.txt #pos{display:none}#txi{font:16px Manrope,sans-serif;border:0;border-radius:10px;padding:10px;background:#222;color:#fff;resize:none}
+#txp .soft{margin:0;font-size:13px}#txz button.on,#txy{background:var(--on);color:#111}#txy.sure{background:#ff3d7f;color:#fff}#txu{display:none}#txb.on{background:var(--on);color:#111}body.txt #cv{cursor:move}
 #fxp{width:min(400px,calc(100vw - 24px));flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;max-height:calc(100% - 28px);overflow:auto;z-index:3}#fxp h2{margin:0;font:700 18px Unbounded,sans-serif}
 #fxv{width:100%;height:64px;border-radius:10px;background:#e3e9ff;flex:none}.fxl{font-size:13px;color:#b9c0dd}
 #fxc{display:flex;flex-wrap:wrap;gap:8px}#fxc span{position:relative}#fxc input{width:46px;min-height:46px;height:46px;padding:2px;border-radius:10px;background:#222}
@@ -159,7 +162,7 @@ body.mini header{padding-block:8px}
 #admt{display:none!important}
 @media(max-width:600px){
   .admin #admt{display:inline-block!important}
-  body:not(.admopen) :is(#plb,#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  body:not(.admopen) :is(#txb,#plb,#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
   header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
   .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
@@ -214,6 +217,7 @@ body.mini header{padding-block:8px}
     <button id="me" title="Мои галочки и ник">Я: 0</button>
     <button id="cl" title="Все цвета с названиями. У админа тут же можно менять палитру">Цвета</button>
     <span id="gld" class="gold"></span>
+    <button id="txb" class="adm" title="Написать на поле слова галочками">Написать текст</button>
     <button id="plb" class="adm" title="Кто заходил, кто в сети, история галочек, бан">Игроки</button>
     <button id="gsp" class="adm" title="Спрятать новую золотую галочку">⭐ Спрятать сейчас</button>
     <button id="rc" title="Выдели область и выбери цвет, в который перекрасить все галочки в ней (только админ)">Перекрасить</button>
@@ -243,6 +247,9 @@ body.mini header{padding-block:8px}
     <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
   <div id="shb"><span id="sht"></span><button id="shn">Найти</button><button id="shx">Выключить</button></div>
+  <div id="txp" role="dialog" aria-label="Написать текст галочками"><textarea id="txi" rows="2" maxlength="200" placeholder="Напиши текст…" aria-label="Текст"></textarea>
+    <div class="fxg" id="txz"><button data-z="1">Мелко</button><button data-z="2">Средне</button><button data-z="3">Крупно</button><button data-z="5">Огромно</button></div>
+    <p class="soft" id="txh"></p><div class="fxg"><button id="txy">Написать</button><button id="txu">Отменить</button><button id="txx">Закрыть</button></div></div>
   <div class="panel" id="plp" role="dialog" aria-label="Игроки"><div class="phd"><button id="plk">‹ Назад</button><h2 id="plt">Игроки</h2><button id="plz" aria-label="Закрыть">✕</button></div>
     <div id="plm"><div class="row"><button data-f="online">В сети</button><button data-f="all">Все</button><button data-f="banned">Бан</button><button data-f="feed">Лента</button></div><input id="plq" placeholder="Найти по нику" aria-label="Найти по нику" autocomplete="off"></div>
     <div id="pla"><p class="soft" id="pli"></p><div class="row"><button id="plw" class="go">Написать</button><button id="plo">Забанить</button></div><button id="plg">Показать галочки</button></div>
@@ -354,6 +361,7 @@ new ResizeObserver(resize).observe(cv);
 
 // ---------- рисование ----------
 function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+let TX=null;                                     // текст, который админ сейчас примеряет: {r,c,h,w,cells:[[строка,столбец]…]}
 let SHOW=null,showList=[];                        // показ галочек одного игрока: его — золотые, остальные серые
 const SH={gold:'#ffd60a',grey:'#6a708c',off:'#161c3f'};
 function rebuildOff(){
@@ -422,6 +430,11 @@ function draw(){
         ctx.lineWidth=2.5;ctx.strokeStyle=`rgba(${clr},${1-age})`;ctx.stroke()}
     }
   }
+  if(TX&&TX.cells.length){ctx.setTransform(dpr,0,0,dpr,0,0);
+    const fx=sel>=100&&CUS[sel]&&CUS[sel].fx,t=Date.now(),g=s>=BOX?Math.max(1,s*.1):0,hx=HX(sel),x0=(TX.c-cx)*s,y0=(TX.r-cy)*s;
+    ctx.fillStyle='rgba(20,30,110,.12)';ctx.fillRect(x0-6,y0-6,TX.w*s+12,TX.h*s+12);ctx.fillStyle=hx;
+    for(const[r,c] of TX.cells){if(fx)ctx.fillStyle=still?hx:fxHex(fx,TX.r+r,TX.c+c,t);ctx.fillRect(x0+c*s+g,y0+r*s+g,Math.max(1,s-2*g+(g?0:.4)),Math.max(1,s-2*g+(g?0:.4)))}
+    ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(x0-6,y0-6,TX.w*s+12,TX.h*s+12);ctx.setLineDash([])}
   if(selR){const[r0,c0,r1,c1]=selR;ctx.setTransform(dpr,0,0,dpr,0,0);
     const x=(c0-cx)*s,y=(r0-cy)*s,w=(c1-c0+1)*s,h=(r1-r0+1)*s;
     const pc=mode==='place';ctx.fillStyle=pc?'rgba(255,214,10,.2)':'rgba(255,61,127,.25)';ctx.fillRect(x,y,w,h);
@@ -441,6 +454,7 @@ cv.addEventListener('pointerdown',e=>{
   if(ptrs.size===1){
     if(mode&&!asking){const q=cell(p);selA=q;selR=rect(q,q);drag=null;req();return}
     drag={...p,cx,cy,moved:false};
+    if(TX&&TX.cells.length){const x=(TX.c-cx)*s,y=(TX.r-cy)*s;if(p.x>x-16&&p.y>y-16&&p.x<x+TX.w*s+16&&p.y<y+TX.h*s+16)drag.tx={r:TX.r,c:TX.c}}   // тянем сам текст
   }
   else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     pinch={d:dist(a,b),s,wx:cx+mx/s,wy:cy+my/s};drag=null;if(selA){selA=null;selR=null}}
@@ -453,6 +467,7 @@ cv.addEventListener('pointermove',e=>{
   if(selA&&ptrs.size===1){selR=rect(selA,cell(p));req();return}
   if(drag){const dx=p.x-drag.x,dy=p.y-drag.y;
     if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>6){drag.moved=true;cv.classList.add('grab')}
+    if(drag.moved&&drag.tx&&TX){txMove(drag.tx.r+Math.round(dy/s),drag.tx.c+Math.round(dx/s));return}
     if(drag.moved){cx=drag.cx-dx/s;cy=drag.cy-dy/s;clamp();req()}}
   const c=Math.floor(cx+p.x/s),r=Math.floor(cy+p.y/s);
   $('pos').textContent=c>=0&&c<W&&r>=0&&r<W?'№ '+fmt(r*W+c+1)+(s<BOX?' · нажми, чтобы приблизить':''):'';
@@ -642,6 +657,7 @@ setInterval(checkVer,60000);
 function clickAt(x,y){
   const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
   if(c<0||c>=W||r<0||r>=W)return;
+  if(TX)return txMove(r-(TX.h>>1),c-(TX.w>>1));
   if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
   if(r*W+c===goldCell)return claimGold(goldCell);
   if(pip){const i=r*W+c;if(!get(i))return say('Пустая клетка: нажми на галочку, у которой есть цвет');
@@ -1227,6 +1243,55 @@ $('fxy').onclick=()=>{
   CUS[id]={name,hex,px:pxOf(hex),fx:f};MINE.custom.push({id,name,hex,fx:f.t});
   try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
   clDraft.push({id,name});sel=id;fxClose();$('clf').classList.remove('show');clRender();$('cll').scrollTop=1e5;palette();say('Мигающий цвет «'+name+'» добавлен и выбран. Его мигание видят все')};
+
+// ---------- «Написать текст» (админ): слова галочками, видно до установки ----------
+const FONT={"А":'.###./#...#/#...#/#####/#...#/#...#/#...#',"A":'.###./#...#/#...#/#####/#...#/#...#/#...#',"Б":'#####/#..../#..../####./#...#/#...#/####.',"В":'####./#...#/#...#/####./#...#/#...#/####.',"B":'####./#...#/#...#/####./#...#/#...#/####.',"Г":'#####/#..../#..../#..../#..../#..../#....',"Д":'..###./.#..#./.#..#./.#..#./.#..#./######/#....#',"Е":'#####/#..../#..../####./#..../#..../#####',"E":'#####/#..../#..../####./#..../#..../#####',"Ё":'.#.#./...../#####/#..../####./#..../#####',"Ж":'#.#.#/#.#.#/#.#.#/.###./#.#.#/#.#.#/#.#.#',"З":'.###./#...#/....#/..##./....#/#...#/.###.',"И":'#...#/#...#/#..##/#.#.#/##..#/#...#/#...#',"Й":'#.#.#/#...#/#..##/#.#.#/#.#.#/##..#/#...#',"К":'#...#/#..#./#.#../##.../#.#../#..#./#...#',"K":'#...#/#..#./#.#../##.../#.#../#..#./#...#',"Л":'..###/.#..#/.#..#/.#..#/.#..#/.#..#/#...#',"М":'#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#',"M":'#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#',"Н":'#...#/#...#/#...#/#####/#...#/#...#/#...#',"H":'#...#/#...#/#...#/#####/#...#/#...#/#...#',"О":'.###./#...#/#...#/#...#/#...#/#...#/.###.',"O":'.###./#...#/#...#/#...#/#...#/#...#/.###.',"П":'#####/#...#/#...#/#...#/#...#/#...#/#...#',"Р":'####./#...#/#...#/####./#..../#..../#....',"P":'####./#...#/#...#/####./#..../#..../#....',"С":'.###./#...#/#..../#..../#..../#...#/.###.',"C":'.###./#...#/#..../#..../#..../#...#/.###.',"Т":'#####/..#../..#../..#../..#../..#../..#..',"T":'#####/..#../..#../..#../..#../..#../..#..',"У":'#...#/#...#/#...#/.####/....#/#...#/.###.',"Ф":'..#../.###./#.#.#/#.#.#/#.#.#/.###./..#..',"Х":'#...#/#...#/.#.#./..#../.#.#./#...#/#...#',"X":'#...#/#...#/.#.#./..#../.#.#./#...#/#...#',"Ц":'#...#./#...#./#...#./#...#./#...#./######/.....#',"Ч":'#...#/#...#/#...#/.####/....#/....#/....#',"Ш":'#.#.#/#.#.#/#.#.#/#.#.#/#.#.#/#.#.#/#####',"Щ":'#.#.#./#.#.#./#.#.#./#.#.#./#.#.#./######/.....#',"Ъ":'##..../.#..../.#..../.###../.#..#./.#..#./.###..',"Ы":'#....#/#....#/#....#/###..#/#..#.#/#..#.#/###..#',"Ь":'#..../#..../#..../####./#...#/#...#/####.',"Э":'.###./#...#/....#/..###/....#/#...#/.###.',"Ю":'#..##./#.#..#/#.#..#/###..#/#.#..#/#.#..#/#..##.',"Я":'.####/#...#/#...#/.####/..#.#/.#..#/#...#',"D":'####./#...#/#...#/#...#/#...#/#...#/####.',"F":'#####/#..../#..../####./#..../#..../#....',"G":'.###./#...#/#..../#.###/#...#/#...#/.###.',"I":'###/.#./.#./.#./.#./.#./###',"J":'..###/...#./...#./...#./...#./#..#./.##..',"L":'#..../#..../#..../#..../#..../#..../#####',"N":'#...#/##..#/##..#/#.#.#/#..##/#..##/#...#',"Q":'.###./#...#/#...#/#...#/#.#.#/#..#./.##.#',"R":'####./#...#/#...#/####./#.#../#..#./#...#',"S":'.####/#..../#..../.###./....#/....#/####.',"U":'#...#/#...#/#...#/#...#/#...#/#...#/.###.',"V":'#...#/#...#/#...#/#...#/#...#/.#.#./..#..',"W":'#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#',"Y":'#...#/#...#/.#.#./..#../..#../..#../..#..',"Z":'#####/....#/...#./..#../.#.../#..../#####',"0":'.###./#...#/#..##/#.#.#/##..#/#...#/.###.',"1":'.#./##./.#./.#./.#./.#./###',"2":'.###./#...#/....#/...#./..#../.#.../#####',"3":'#####/...#./..#../...#./....#/#...#/.###.',"4":'...#./..##./.#.#./#..#./#####/...#./...#.',"5":'#####/#..../####./....#/....#/#...#/.###.',"6":'..##./.#.../#..../####./#...#/#...#/.###.',"7":'#####/....#/...#./..#../.#.../.#.../.#...',"8":'.###./#...#/#...#/.###./#...#/#...#/.###.',"9":'.###./#...#/#...#/.####/....#/...#./.##..',".":'./././././#/#',"!":'#/#/#/#/#/./#',"?":'.###./#...#/....#/...#./..#../...../..#..',",":'../../../../../.#/#.',":":'././#/././#/.',";":'../../.#/../../.#/#.',"-":'.../.../.../###/.../.../...',"–":'.../.../.../###/.../.../...',"—":'.../.../.../###/.../.../...',"+":'...../..#../..#../#####/..#../..#../.....',"=":'..../..../####/..../####/..../....',"_":'...../...../...../...../...../...../#####',"/":'....#/....#/...#./..#../.#.../#..../#....',"(":'.#/#./#./#./#./#./.#',")":'#./.#/.#/.#/.#/.#/#.',"\"":'#.#/#.#/.../.../.../.../...',"«":'#.#/#.#/.../.../.../.../...',"»":'#.#/#.#/.../.../.../.../...',"“":'#.#/#.#/.../.../.../.../...',"”":'#.#/#.#/.../.../.../.../...',"'":'#/#/././././.',"’":'#/#/././././.',"#":'.#.#./.#.#./#####/.#.#./#####/.#.#./.#.#.',"%":'##..#/##..#/...#./..#../.#.../#..##/#..##',"*":'...../#.#.#/.###./#####/.###./#.#.#/.....',"@":'.###./#...#/#.###/#.#.#/#.###/#..../.###.',"&":'.##../#..#./#.#../.#.../#.#.#/#..#./.##.#',"♥":'.#.#./#####/#####/#####/.###./..#../.....',"❤":'.#.#./#####/#####/#####/.###./..#../.....',"★":'..#../..#../#####/.###./.###./.#.#./#...#',"⭐":'..#../..#../#####/.###./.###./.#.#./#...#',"☺":'.###./#...#/##.##/#...#/#.#.#/#...#/.###.',"🙂":'.###./#...#/##.##/#...#/#.#.#/#...#/.###.',"<":'...#/..#./.#../#.../.#../..#./...#',">":'#.../.#../..#./...#/..#./.#../#...'};
+let txZ=2,txUndo=null,txBusy=false;
+function txBuild(){
+  const L=$('txi').value.toUpperCase().replace(/\s+$/,'').split('\n'),z=txZ,out=[];let w=0,y=0;const miss=new Set();
+  for(const l of L){let x=0;
+    for(const ch of l){if(ch==='\uFE0F')continue;if(ch===' '){x+=4;continue}const f=FONT[ch];if(!f){miss.add(ch);continue}
+      const g=f.split('/');g.forEach((q,r)=>{for(let c=0;c<q.length;c++)if(q[c]==='#')for(let a=0;a<z;a++)for(let b=0;b<z;b++)out.push([(y+r)*z+a,(x+c)*z+b])});x+=g[0].length+1}
+    w=Math.max(w,x-1);y+=9}
+  const o=TX;TX={cells:out,w:Math.max(1,w*z),h:Math.max(1,(y-2)*z),r:0,c:0,miss:[...miss]};
+  if(o)txMove(Math.round(o.r+(o.h-TX.h)/2),Math.round(o.c+(o.w-TX.w)/2));else{const v=vh-$('txp').offsetHeight;txMove(Math.round(cy+v/2/s-TX.h/2),Math.round(cx+vw/2/s-TX.w/2))}}
+function txMove(r,c){TX.r=Math.max(0,Math.min(W-TX.h,r));TX.c=Math.max(0,Math.min(W-TX.w,c));txInfo();req()}
+const txAll=()=>TX.cells.map(([r,c])=>(TX.r+r)*W+TX.c+c);
+function txInfo(){
+  const b=$('txy');b.classList.remove('sure');b.textContent='Написать';document.querySelectorAll('#txz button').forEach(q=>q.classList.toggle('on',+q.dataset.z===txZ));
+  let m='Цвет выбирай сверху в палитре. Текст можно двигать.';
+  if(TX.w>W||TX.h>W)m='Не помещается на поле: сделай мельче или короче';
+  else if(TX.miss.length)m='Нет таких знаков: '+TX.miss.join(' ');
+  else if(TX.cells.length){let n=0;for(const i of txAll())n+=get(i);TX.hit=n;m='Галочек: '+fmt(TX.cells.length)+' · '+(n?'закроет чужих: '+fmt(n):'место свободно')+' · '+dn(sel)}
+  $('txh').textContent=m;$('txu').style.display=txUndo?'block':'none'}
+function txOpen(){
+  if(mode)setMode('');if(pip)setPip(false);if(SHOW)showOff();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));
+  document.body.classList.add('txt');$('txb').classList.add('on');TX=null;
+  if(s<3){const x=cx+vw/2/s,y=cy+vh/2/s;s=3;clamp();cx=x-vw/2/s;cy=y-vh/2/s;clamp()}
+  txBuild();if(fine.matches)$('txi').focus()}
+function txClose(){TX=null;document.body.classList.remove('txt');$('txb').classList.remove('on');req()}
+async function txSend(cells,cols_,rgb,fx,pid){
+  const {error}=await sb.rpc('adm_draw',{p_pass:pass,p_pid:pid,p_cells:cells,p_colors:cols_,p_rgb:rgb,p_fx:fx});
+  if(error){if(!keyErr(error))say(/adm_draw/.test(error.message||'')?'Сначала запусти text.sql в Supabase':'Не получилось поставить');return false}
+  cells.forEach((i,k)=>{if(cols_[k]<0){words[i>>>5]&=~(1<<(i&31));ovDel(i)}else{words[i>>>5]|=1<<(i&31);setC(i,cols_[k]);if(rgb[k]!=null)ovPut(i,rgb[k],cols_[k],fx[k]);else ovDel(i)}});
+  changed();return true}
+$('txb').onclick=()=>TX?txClose():txOpen();
+$('txx').onclick=txClose;
+$('txi').oninput=txBuild;
+$('txz').onclick=e=>{const b=e.target.closest('button');if(b){txZ=+b.dataset.z;txBuild()}};
+$('txy').onclick=async()=>{
+  const b=$('txy');if(!TX||txBusy)return;if(!TX.cells.length)return say('Сначала напиши текст');if(!sb||!pass)return say('Нет связи с базой');
+  if(TX.w>W||TX.h>W)return;const list=txAll();if(list.length>20000)return say('Слишком большой текст: сделай мельче или короче');
+  txInfo();if(TX.hit&&b.dataset.at!==TX.r+','+TX.c+','+list.length){b.dataset.at=TX.r+','+TX.c+','+list.length;b.classList.add('sure');b.textContent='Точно поверх чужих?';return}
+  b.dataset.at='';txBusy=true;b.disabled=true;b.textContent='Пишу…';
+  const own=sel>=100&&CUS[sel],k=own?nearestG(CUS[sel].hex):sel,rgb=own?parseInt(CUS[sel].hex.slice(1),16):null,fx=own&&CUS[sel].fx?CUS[sel].fx.t:null;
+  const back=list.map(i=>{const o=ovOf(i);return get(i)?[getC(i),o?parseInt(o.hex.slice(1),16):null,o&&o.fx?o.fx.t:null]:[-1,null,null]});
+  const ok=await txSend(list,list.map(()=>k),list.map(()=>rgb),list.map(()=>fx),PID);txBusy=false;b.disabled=false;
+  if(ok){txUndo={list,back};$('txi').value='';txBuild();say('Готово! Написано: '+fmt(list.length)+' галочек')}else txInfo()};
+$('txu').onclick=async()=>{const u=txUndo;if(!u||txBusy)return;txBusy=true;const ok=await txSend(u.list,u.back.map(x=>x[0]),u.back.map(x=>x[1]),u.back.map(x=>x[2]),null);txBusy=false;if(ok){txUndo=null;txInfo();say('Вернул как было')}};
+$('pal').addEventListener('click',()=>{if(TX){txInfo();req()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&TX)txClose()});
+if(!still)setInterval(()=>{if(TX&&TX.cells.length&&sel>=100&&CUS[sel]&&CUS[sel].fx)req()},90);
 
 colors();resize();stats();connect();
 }
