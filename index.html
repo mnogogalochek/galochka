@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-s">
+<meta name="site-version" content="2026-12-22-t">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -840,6 +840,21 @@ function palette(){
   $('pal').style.setProperty('--n',V.length);
   $('pal').innerHTML=V.map(k=>{const h=HX(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}"></button>`}).join('');
 }
+// убрать цвет прямо из панели: правая кнопка мыши или долгое нажатие на телефоне
+function dropColor(k){
+  if(VIS().length<=1)return say('Нельзя убрать последний цвет');
+  const name=dn(k);
+  if(k>=100){delete CUS[k];for(const [i,o] of [...OV])if(o.c===k)OV.delete(i);ovSave();offDirty=true;req()}
+  const keep=VIS().filter(x=>x!==k);
+  MINE={order:allMine().filter(x=>x!==k),hide:k<100?MINE.hide.concat(k):MINE.hide.filter(x=>x!==k),names:MINE.names,custom:Object.keys(CUS).map(c=>({id:+c,name:CUS[c].name,hex:CUS[c].hex}))};
+  try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
+  if(sel===k)sel=keep[0];
+  palette();say('Цвет «'+name+'» убран из твоей палитры (у других он остался)')}
+let lpT=0,lpDone=false;
+$('pal').addEventListener('contextmenu',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();dropColor(+b.dataset.k)});
+$('pal').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||e.pointerType==='mouse')return;lpDone=false;const k=+b.dataset.k;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;dropColor(k)},650)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('pal').addEventListener(t,()=>clearTimeout(lpT)));
+$('pal').addEventListener('click',e=>{if(lpDone){lpDone=false;e.stopImmediatePropagation();return}},true);
 $('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.k;
   try{localStorage.setItem('galochka-color',sel)}catch(e){}palette()});
 palette();
