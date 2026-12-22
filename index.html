@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-z">
+<meta name="site-version" content="2026-12-22-z2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -720,10 +720,11 @@ async function connect(){
     .on('presence',{event:'sync'},()=>{$('on').textContent='Сейчас на сайте: '+fmt(Math.max(1,Object.keys(ch.presenceState()).length))})
     .subscribe(async st=>{
       if(st==='SUBSCRIBED'){
+        const pxLoad=loadPx();   // оттенки грузим сразу, параллельно с полем
         const cwLoad=loadTable('cw',putC).then(()=>{changed();if($('top').classList.contains('show'))openTop()}).catch(()=>{});   // цвета грузим параллельно
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
-        loadPx().then(ok=>{if(ok)migratePx()});
+        pxLoad.then(ok=>{if(ok)migratePx()});
         ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
