@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-23-d">
+<meta name="site-version" content="2026-12-23-e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -124,6 +124,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 #upd button{background:var(--on);color:#111}
 .probe{position:absolute;visibility:hidden}
 /* квест */
+.smf{width:100%;height:100%;display:block}
 .ql{font:800 13px Manrope,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
 #ng{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(5,10,45,.75);padding:16px}#ng.show{display:flex}
 #ngf{background:#111;color:#fff;border:3px solid #ffd60a;border-radius:18px;padding:20px;width:min(380px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;text-align:center}
@@ -324,15 +325,18 @@ function ovSave(){}
 const ovOf=i=>{const o=OV.size&&OV.get(i);return o&&get(i)&&getC(i)===o.b?o:null};
 // мигающие цвета: строка вида «fade:1000:ff3b30,ffd60a» = вид : мс на цвет : цвета. Быстрее 400 мс не бывает — вредно для глаз
 const FXC=new Map(),FXS=new Set(),FXRE=/^(step|fade|wave|spark):(\d{3,4}):([0-9a-f]{6}(?:,[0-9a-f]{6}){1,5})$/,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// смайлик: 'smile!' — одна на всё поле, её нельзя стереть; 'smile' — такие же, нарисованные игроками
+const SMS=new Set();let SMO=null;
+for(const t of ['smile','smile!'])FXC.set(t,{t,m:'smile',ms:1000,c:['ffd60a'],n:[[255,214,10]]});
 function fxOf(t){if(!t)return null;let f=FXC.get(t);if(f===undefined){const m=FXRE.exec(t);f=m?{t,m:m[1],ms:Math.max(400,+m[2]),c:m[3].split(',')}:null;if(f)f.n=f.c.map(h=>[0,2,4].map(j=>parseInt(h.slice(j,j+2),16)));FXC.set(t,f)}return f}
-function fxHex(f,r,c,now){                         // цвет клетки сейчас: время одно на всех, поэтому у всех мигает одинаково
+function fxHex(f,r,c,now){if(f.m==='smile')return '#ffd60a';                         // цвет клетки сейчас: время одно на всех, поэтому у всех мигает одинаково
   const n=f.c.length;let p=(now/f.ms)%n;if(f.m==='wave')p+=(r+c)/4;else if(f.m==='spark')p+=((r*7919+c*104729)%997)/997*n;
   p%=n;const k=Math.floor(p);let q=p-k;if(f.m==='step')return '#'+f.c[k];
   if(f.m==='spark')q=q<.6?0:(q-.6)/.4;q=Math.round(q*6)/6;const a=f.n[k],b=f.n[(k+1)%n];
   return '#'+a.map((v,j)=>Math.round(v+(b[j]-v)*q).toString(16).padStart(2,'0')).join('')}
-const ovSet=(cell,o)=>{OV.set(cell,o);if(o.fx)FXS.add(cell);else FXS.delete(cell)},ovDel=cell=>{OV.delete(cell);FXS.delete(cell)};
+const ovSet=(cell,o)=>{ovDel(cell);OV.set(cell,o);if(!o.fx)return;if(o.fx.m!=='smile')return void FXS.add(cell);if(o.fx.t==='smile!')SMO=cell;else SMS.add(cell)},ovDel=cell=>{OV.delete(cell);FXS.delete(cell);SMS.delete(cell);if(SMO===cell)SMO=null};
 const ovPut=(cell,rgb,b,fx)=>{const hex='#'+(rgb>>>0).toString(16).padStart(6,'0');let f=fxOf(fx);if(f&&'#'+f.c[0]!==hex)f=null;ovSet(cell,{hex,px:pxOf(hex),b,fx:f})};
-const FXN={step:'мигает',fade:'переливается',wave:'волна',spark:'искры'};
+const FXN={step:'мигает',fade:'переливается',wave:'волна',spark:'искры',smile:'смайлик'};
 const BG=k=>k>=100&&CUS[k]&&CUS[k].fx?'linear-gradient(90deg,'+CUS[k].fx.c.map((h,j,a)=>`#${h} ${j*100/a.length}% ${(j+1)*100/a.length}%`).join(',')+')':HX(k);
 const HX=k=>k>=100?(CUS[k]?CUS[k].hex:'#888888'):PAL[k][1];
 function nearestG(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;let best=ORD[0],bd=1e9;
@@ -423,8 +427,27 @@ function drawField(){
   if(hl>=0){const r=Math.floor(hl/W),c=hl%W;ctx.strokeStyle=col.hl;ctx.lineWidth=3;ctx.strokeRect((c-cx)*s+1,(r-cy)*s+1,s-2,s-2)}
 }
 
+// выпуклая плитка со смайликом: x,y — центр, z — размер
+function smile(x,y,z){
+  const h=z/2,e=z*.16,q=z*.24,box=(dy,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x-h,y-h+dy,z,z,q);ctx.fill()};
+  box(e*1.7,'rgba(5,12,60,.35)');box(e,'#b97700');box(-e*.35,'#ffd60a');
+  ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.roundRect(x-h+z*.14,y-h+z*.06-e*.35,z*.72,z*.1,z*.05);ctx.fill();
+  y-=e*.35;ctx.fillStyle=ctx.strokeStyle='#3a2500';for(const d of[-1,1]){ctx.beginPath();ctx.ellipse(x+d*z*.17,y-z*.07,z*.065,z*.095,0,0,7);ctx.fill()}
+  ctx.lineWidth=Math.max(1,z*.08);ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y+z*.06,z*.22,.35,Math.PI-.35);ctx.stroke();ctx.lineCap='butt'}
+const smZ=()=>Math.max(17,s*1.45);
+function drawSmiles(){
+  if(SHOW||(SMO==null&&!SMS.size))return;ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(s>=BOX)for(const i of SMS){const x=(i%W+.5-cx)*s,y=(Math.floor(i/W)+.5-cy)*s;if(x>-s&&y>-s&&x<vw+s&&y<vh+s&&ovOf(i))smile(x,y,s*.9)}
+  if(SMO!=null){const z=smZ(),x=(SMO%W+.5-cx)*s,y=(Math.floor(SMO/W)+.5-cy)*s;if(x>-z&&y>-z&&x<vw+z&&y<vh+z)smile(x,y,z)}}
+function takeSmile(){                              // пипеткой по смайлику: он появляется в палитре
+  const f=fxOf('smile');let id=+Object.keys(CUS).find(k=>CUS[k].fx===f)||0;const had=!!id;
+  if(!id){if(Object.keys(CUS).filter(k=>+k!==QC).length>=32)return say('Слишком много своих цветов, убери один');
+    id=100;while(CUS[id])id++;CUS[id]={name:'Смайлик',hex:'#ffd60a',px:pxOf('#ffd60a'),fx:f};MINE.custom.push({id,name:'Смайлик',hex:'#ffd60a',fx:'smile'});
+    if($('clp').classList.contains('show')){clDraft.push({id,name:'Смайлик'});clRender()}
+    try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}}
+  sel=id;try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say(had?'Взял смайлик':'Смайлик теперь в твоей палитре!')}
 function draw(){
-  drawField();
+  drawField();drawSmiles();
   if(goldCell!=null){
     const r=Math.floor(goldCell/W),c=goldCell%W,ph=(Date.now()%1200)/1200,pulse=.5+.5*Math.sin(ph*Math.PI*2);
     const x=(c-cx+.5)*s,y=(r-cy+.5)*s;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -677,6 +700,8 @@ function clickAt(x,y){
   const c=Math.floor(cx+x/s),r=Math.floor(cy+y/s);
   if(c<0||c>=W||r<0||r>=W)return;
   if(TX)return txMove(r-(TX.h>>1),c-(TX.w>>1));
+  if(SMO!=null&&!SHOW&&(s>=BOX?r*W+c===SMO:Math.max(Math.abs((SMO%W+.5-cx)*s-x),Math.abs((Math.floor(SMO/W)+.5-cy)*s-y))<=smZ()/2+4)){
+    if(pip)return takeSmile();if(s>=BOX)return say('Её нельзя стереть. Нажми на неё пипеткой')}
   if(s<BOX)return zoomAt(x,y,22);   // слишком мелко, чтобы попасть — сначала приближаем
   if(r*W+c===goldCell)return claimGold(goldCell);
   if(!pip&&Q&&(qBtn(r*W+c)||qRed(r*W+c)))return say(qRed(r*W+c)?'Нажми сюда пипеткой':'Эта кнопка нажимается пипеткой 🤫');
@@ -686,7 +711,7 @@ function clickAt(x,y){
 }
 function pipAt(i){
   {if(!get(i))return say('Пустая клетка: нажми на галочку, у которой есть цвет');
-    {const o=ovOf(i);sel=getC(i);if(o){const f=Object.keys(CUS).find(k=>CUS[k].hex===o.hex&&(CUS[k].fx||null)===(o.fx||null));if(f)sel=+f}}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel))}
+    {const o=ovOf(i);if(o&&o.fx&&o.fx.m==='smile')return takeSmile();sel=getC(i);if(o){const f=Object.keys(CUS).find(k=>CUS[k].hex===o.hex&&(CUS[k].fx||null)===(o.fx||null));if(f)sel=+f}}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel))}
 }
 
 // ---------- общее поле (Supabase) ----------
@@ -971,15 +996,16 @@ let MINE={order:[],hide:[],names:{},custom:[]};
 try{const m=JSON.parse(localStorage.getItem('galochka-mypal')||'null');if(m&&typeof m==='object')MINE={order:Array.isArray(m.order)?m.order.filter(Number.isInteger):[],hide:Array.isArray(m.hide)?m.hide.filter(Number.isInteger):[],names:(m.names&&typeof m.names==='object')?m.names:{},custom:Array.isArray(m.custom)?m.custom.filter(c=>c&&Number.isInteger(c.id)&&c.id>=100&&/^#[0-9a-f]{6}$/i.test(c.hex)).slice(0,32):[]}}catch(e){}
 LOCALOV.forEach(([cell,c,b])=>{const m=MINE.custom.find(x=>x.id===c);if(m)ovPut(cell,parseInt(m.hex.slice(1),16),b)});     // пока база недоступна, свои оттенки видны хотя бы у автора
 let fxKey='';try{fxKey=localStorage.getItem('galochka-fx')||''}catch(e){}
-if(!pass&&!fxKey)MINE.custom=MINE.custom.filter(c=>!c.fx);
+if(!pass&&!fxKey)MINE.custom=MINE.custom.filter(c=>!c.fx||c.fx==='smile');
 MINE.custom.forEach(c=>{CUS[c.id]={name:String(c.name||'Мой цвет').slice(0,16),hex:c.hex.toLowerCase(),px:pxOf(c.hex.toLowerCase()),fx:fxOf(c.fx)}});
 function allMine(){const o=MINE.order.filter(k=>ORD.includes(k)||CUS[k]);ORD.forEach(k=>{if(!o.includes(k))o.push(k)});Object.keys(CUS).forEach(k=>{if(!o.includes(+k))o.push(+k)});return o}
 function VIS(){const v=allMine().filter(k=>!MINE.hide.includes(k));return v.length?v:ORD.slice()}
 const dn=k=>String(MINE.names[k]||(k>=100?(CUS[k]?CUS[k].name:'Цвет'):PAL[k][0])).slice(0,16);
+const SMF='<svg class="smf" viewBox="0 0 20 20" aria-hidden="true"><g fill="#3a2500"><ellipse cx="6.6" cy="7.6" rx="1.4" ry="2"/><ellipse cx="13.4" cy="7.6" rx="1.4" ry="2"/></g><path d="M5 12q5 5.4 10 0" fill="none" stroke="#3a2500" stroke-width="1.7" stroke-linecap="round"/></svg>';
 function palette(){
   const V=VIS();
   $('pal').style.setProperty('--n',V.length);
-  $('pal').innerHTML=V.map(k=>{const h=BG(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}">${k===QC&&Q?`<b class="ql">${Q.left}</b>`:''}</button>`}).join('');
+  $('pal').innerHTML=V.map(k=>{const h=BG(k),n=dn(k);return `<button style="--c:${h}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===sel}">${k===QC&&Q?`<b class="ql">${Q.left}</b>`:k>=100&&CUS[k]&&CUS[k].fx&&CUS[k].fx.m==='smile'?SMF:''}</button>`}).join('');
 }
 // убрать цвет прямо из панели: правая кнопка мыши или долгое нажатие на телефоне
 function dropColor(k){
