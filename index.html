@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-23-h">
+<meta name="site-version" content="2026-12-23-i">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,13 +437,17 @@ function drawSmiles(){
   const at=(r,c)=>{const x=(c+.5-cx)*s,y=(r+.5-cy)*s;if(x>-s&&y>-s&&x<vw+s&&y<vh+s)smile(x,y,s-2*Math.max(1,s*.1))};
   if(s<BOX){ctx.fillStyle='#ffd60a';ctx.fillRect((SMC-cx)*s,(SMR-cy)*s,s,s);return}      // издалека — обычная жёлтая галочка
   for(const i of SMS)if(ovOf(i))at(Math.floor(i/W),i%W);at(SMR,SMC)}
-function takeSmile(){                              // пипеткой по смайлику: он появляется в палитре
-  const f=fxOf('smile');let id=+Object.keys(CUS).find(k=>CUS[k].fx===f)||0;const had=!!id;
-  if(!id){if(Object.keys(CUS).filter(k=>+k!==QC).length>=32)return say('Слишком много своих цветов, убери один');
-    id=100;while(CUS[id])id++;CUS[id]={name:'Смайлик',hex:'#ffd60a',px:pxOf('#ffd60a'),fx:f};MINE.custom.push({id,name:'Смайлик',hex:'#ffd60a',fx:'smile'});
-    if($('clp').classList.contains('show')){clDraft.push({id,name:'Смайлик'});clRender()}
-    try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}}
-  sel=id;try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say(had?'Взял смайлик':'Смайлик теперь в твоей палитре!')}
+function takeColor(name,hex,fx){                  // взять оттенок пипеткой; если его нет в палитре — добавить
+  let id=+Object.keys(CUS).find(k=>CUS[k].hex===hex&&(CUS[k].fx||null)===fx)||0;const had=!!id;
+  if(!id){if(Object.keys(CUS).filter(k=>+k!==QC).length>=32)return say('В палитре уже 32 своих цвета, убери лишний');
+    id=100;while(CUS[id])id++;CUS[id]={name,hex,px:pxOf(hex),fx};MINE.custom.push({id,name,hex,...(fx?{fx:fx.t}:{})});
+    if($('clp').classList.contains('show')){clDraft.push({id,name});clRender()}}
+  return takeSel(id,had)}
+function takeSel(id,had){
+  const back=MINE.hide.includes(id);if(back){MINE.hide=MINE.hide.filter(k=>k!==id);if($('clp').classList.contains('show')&&!clDraft.some(d=>d.id===id)){clDraft.push({id,name:dn(id)});clRender()}}
+  if(back||!had)try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}
+  sel=id;try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say(back||!had?'Цвет «'+dn(id)+'» теперь в твоей палитре':'Взял цвет: '+dn(id))}
+const takeSmile=()=>takeColor('Смайлик','#ffd60a',fxOf('smile'));
 function draw(){
   drawField();drawSmiles();
   if(goldCell!=null){
@@ -710,7 +714,10 @@ function clickAt(x,y){
 }
 function pipAt(i){
   {if(!get(i))return say('Пустая клетка: нажми на галочку, у которой есть цвет');
-    {const o=ovOf(i);if(o&&o.fx&&o.fx.m==='smile')return takeSmile();sel=getC(i);if(o){const f=Object.keys(CUS).find(k=>CUS[k].hex===o.hex&&(CUS[k].fx||null)===(o.fx||null));if(f)sel=+f}}try{localStorage.setItem('galochka-color',sel)}catch(e){}palette();setPip(false);say('Взял цвет: '+dn(sel))}
+    const o=ovOf(i);if(!o)return takeSel(getC(i),true);
+    if(o.fx&&o.fx.m==='smile')return takeSmile();
+    if(o.fx&&CUS[QC]&&CUS[QC].fx===o.fx)return takeSel(QC,true);
+    takeColor(o.hex,o.hex,o.fx&&(pass||fxKey)?o.fx:null)}
 }
 
 // ---------- общее поле (Supabase) ----------
