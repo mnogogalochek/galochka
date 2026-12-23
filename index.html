@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-23-i">
+<meta name="site-version" content="2026-12-23-k">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -717,7 +717,8 @@ function pipAt(i){
     const o=ovOf(i);if(!o)return takeSel(getC(i),true);
     if(o.fx&&o.fx.m==='smile')return takeSmile();
     if(o.fx&&CUS[QC]&&CUS[QC].fx===o.fx)return takeSel(QC,true);
-    takeColor(o.hex,o.hex,o.fx&&(pass||fxKey)?o.fx:null)}
+    if(o.fx){const k=+Object.keys(CUS).find(k=>CUS[k].fx===o.fx);return k?takeSel(k,true):say('Переливающиеся цвета пипеткой не берутся')}
+    takeColor(o.hex,o.hex,null)}
 }
 
 // ---------- общее поле (Supabase) ----------
@@ -1001,7 +1002,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
 let MINE={order:[],hide:[],names:{},custom:[]};
 try{const m=JSON.parse(localStorage.getItem('galochka-mypal')||'null');if(m&&typeof m==='object')MINE={order:Array.isArray(m.order)?m.order.filter(Number.isInteger):[],hide:Array.isArray(m.hide)?m.hide.filter(Number.isInteger):[],names:(m.names&&typeof m.names==='object')?m.names:{},custom:Array.isArray(m.custom)?m.custom.filter(c=>c&&Number.isInteger(c.id)&&c.id>=100&&/^#[0-9a-f]{6}$/i.test(c.hex)).slice(0,32):[]}}catch(e){}
 LOCALOV.forEach(([cell,c,b])=>{const m=MINE.custom.find(x=>x.id===c);if(m)ovPut(cell,parseInt(m.hex.slice(1),16),b)});     // пока база недоступна, свои оттенки видны хотя бы у автора
-let fxKey='';try{fxKey=localStorage.getItem('galochka-fx')||''}catch(e){}
+let fxKey='';try{localStorage.removeItem('galochka-fx');fxKey=localStorage.getItem('galochka-fx2')||''}catch(e){}   // старые переливающиеся убраны у всех, кроме админа; открываются заново
 if(!pass&&!fxKey)MINE.custom=MINE.custom.filter(c=>!c.fx||c.fx==='smile');
 MINE.custom.forEach(c=>{CUS[c.id]={name:String(c.name||'Мой цвет').slice(0,16),hex:c.hex.toLowerCase(),px:pxOf(c.hex.toLowerCase()),fx:fxOf(c.fx)}});
 function allMine(){const o=MINE.order.filter(k=>ORD.includes(k)||CUS[k]);ORD.forEach(k=>{if(!o.includes(k))o.push(k)});Object.keys(CUS).forEach(k=>{if(!o.includes(+k))o.push(+k)});return o}
@@ -1310,7 +1311,7 @@ function fxPaint(){
 function fxClose(){clearInterval(fxI);$('fxp').classList.remove('show')}
 let fxAsk=0;$('cln').addEventListener('input',()=>{clearTimeout(fxAsk);const v=$('cln').value.trim();if(!sb||v.length<3)return;
   fxAsk=setTimeout(async()=>{const {data,error}=await sb.rpc('fx_open',{p_word:v});if(error||data!==true||$('cln').value.trim()!==v)return;
-    fxKey=v;try{localStorage.setItem('galochka-fx',v)}catch(e){}
+    fxKey=v;try{localStorage.setItem('galochka-fx2',v)}catch(e){}
     $('cln').value='';$('cln').blur();$('fxn').value='';qMenu=false;fxMode();fxPaint();$('fxp').classList.add('show');clearInterval(fxI);fxDraw();fxI=setInterval(fxDraw,60)},350)});
 $('fxm').onclick=e=>{const b=e.target.closest('button');if(b){fxM=b.dataset.m;fxPaint()}};
 $('fxt').onclick=e=>{const b=e.target.closest('button');if(b){fxT=+b.dataset.t;fxPaint()}};
