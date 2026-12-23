@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-22-zd">
+<meta name="site-version" content="2026-12-23-a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,6 +125,9 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 .probe{position:absolute;visibility:hidden}
 /* квест */
 .ql{font:800 13px Manrope,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+#ng{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(5,10,45,.75);padding:16px}#ng.show{display:flex}
+#ngf{background:#111;color:#fff;border:3px solid #ffd60a;border-radius:18px;padding:20px;width:min(380px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;text-align:center}
+#ngf h2{margin:0;font:800 21px/1.2 Unbounded,sans-serif;color:#ffd60a}#ngf p{margin:0;font-size:16px;line-height:1.45}#ngn{width:100%;background:#222;color:#fff;text-align:center;font-size:18px}#ngf #nge{color:#ff8a96;font-size:15px}#nge:empty{display:none}#ngo{background:var(--on);color:#111}
 #qp{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(5,10,45,.6);padding:16px}#qp.show{display:flex}
 #qp>div{background:#111;color:#fff;border:3px solid #ffd60a;border-radius:18px;padding:20px;width:min(380px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;text-align:center}
 #qp h2{margin:0;font:800 21px/1.2 Unbounded,sans-serif;color:#ffd60a}#qp p{margin:0;font-size:16px;line-height:1.45;white-space:pre-line}#qk{background:var(--on);color:#111}#qr{display:none;background:#222;color:#fff}
@@ -169,7 +172,7 @@ body.mini header{padding-block:8px}
 #admt{display:none!important}
 @media(max-width:600px){
   .admin #admt{display:inline-block!important}
-  body:not(.admopen) :is(#txb,#plb,#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
+  body:not(.admopen) :is(#fwb,#txb,#plb,#rc,#er,#pk,#rf,#bk,#lo,#gsp,#wt,#wts,#dma){display:none!important}
   header{padding:6px 10px;gap:5px}
   .top{gap:2px 10px;align-items:center}
   .top{flex-wrap:nowrap;align-items:flex-end;gap:8px}.ttl{gap:4px}
@@ -224,6 +227,7 @@ body.mini header{padding-block:8px}
     <button id="me" title="Мои галочки и ник">Я: 0</button>
     <button id="cl" title="Все цвета с названиями. У админа тут же можно менять палитру">Цвета</button>
     <span id="gld" class="gold"></span>
+    <button id="fwb" class="adm" title="Салют галочками: виден всем и записывается в таймлапс">Салют</button>
     <button id="txb" class="adm" title="Написать на поле слова галочками">Написать текст</button>
     <button id="plb" class="adm" title="Кто заходил, кто в сети, история галочек, бан">Игроки</button>
     <button id="gsp" class="adm" title="Спрятать новую золотую галочку">⭐ Спрятать сейчас</button>
@@ -254,6 +258,8 @@ body.mini header{padding-block:8px}
     <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
   <div id="shb"><span id="sht"></span><button id="shg" aria-pressed="true"></button><button id="shr" aria-pressed="true"></button><button id="shn">Найти</button><button id="shx">Выключить</button></div>
+  <div id="ng" role="dialog" aria-modal="true" aria-labelledby="ngh"><form id="ngf"><h2 id="ngh">Как тебя зовут?</h2><p>Напиши имя, и можно рисовать. Его увидят все, поэтому можно придумать ник.</p>
+    <input id="ngn" maxlength="16" placeholder="Твоё имя" aria-label="Твоё имя" autocomplete="nickname"><p id="nge" role="alert"></p><button id="ngo">Войти</button></form></div>
   <div id="qp" role="dialog" aria-modal="true" aria-labelledby="qh"><div><div id="qd" aria-hidden="true"></div><h2 id="qh"></h2><p id="qt"></p><button id="qk">Понятно</button><button id="qr">Пройти заново (админ)</button></div></div>
   <div id="txp" role="dialog" aria-label="Написать текст галочками"><textarea id="txi" rows="2" maxlength="200" placeholder="Напиши текст…" aria-label="Текст"></textarea>
     <div class="fxg" id="txz"><button data-z="1">Мелко</button><button data-z="2">Средне</button><button data-z="3">Крупно</button><button data-z="5">Огромно</button></div>
@@ -281,7 +287,7 @@ body.mini header{padding-block:8px}
     <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
-  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» добавляет цвет в твою палитру. Клетки, нарисованные им, все видят в точном оттенке, но в палитре у других этого цвета нет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
+  <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» добавляет цвет в твою палитру. Клетки, нарисованные им, все видят в точном оттенке, но в палитре у других этого цвета нет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="clfx" class="adm">+ Мигающий</button><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
   <div class="panel" id="fxp" role="dialog" aria-label="Мигающий цвет"><h2>Мигающий цвет</h2><canvas id="fxv" aria-hidden="true"></canvas>
     <div class="fxl">Цвета</div><div id="fxc"></div>
     <div class="fxl">Как пульсирует</div><div id="fxm" class="fxg"><button data-m="step">Мигает</button><button data-m="fade">Плавно</button><button data-m="wave">Волна</button><button data-m="spark">Искры</button></div>
@@ -712,7 +718,7 @@ function toggle(i){
       if(qu&&/limit/.test(em))say('На сегодня всё: 25 из 25. Завтра будут новые');else if(/banned/.test(em))setBan(true);else say(/slow down/.test(em)?'Слишком быстро! Подожди секунду':/tap/.test(em)?'Сначала обнови базу: запусти новый SQL в Supabase':'Не удалось сохранить, попробуй ещё раз');
     }else if(data){
       if(qu){if(data.left===5||data.left===0)say(data.left?'Осталось 5 пульсирующих на сегодня':'Это была последняя на сегодня. Завтра будет ещё 25')}
-      else if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b],...(nowO.fx?{p_fx:nowO.fx.t}:{})}).then(({error:e})=>{if(e&&nowO.fx)say('Мигание не сохранилось: в базе не запущен newyear.sql')},()=>{});
+      else if(nowO)sb.rpc('set_px',{p_cells:[i],p_rgb:[parseInt(nowO.hex.slice(1),16)],p_base:[nowO.b],...(nowO.fx?{p_fx:nowO.fx.t,p_pass:pass}:{})}).then(({error:e})=>{if(e&&nowO.fx&&!keyErr(e))say('Мигание не сохранилось')},()=>{});
       else if(prevO)sb.rpc('del_px',{p_cells:[i]}).then(()=>{},()=>{});
       if(!nw&&typeof data.w==='number')words[w]=data.w>>>0;
       if(!nc&&typeof data.c==='number')cols[k]=data.c>>>0;
@@ -727,7 +733,17 @@ if(!/^[0-9a-f-]{36}$/.test(PID)){PID=(crypto.randomUUID?crypto.randomUUID():'100
 let me={nick:'',today:0,total:0};
 function setMe(x){me={...me,...x};$('me').textContent=(me.nick?me.nick:'Я')+(me.gold?' ⭐'+me.gold:'')+': '+fmt(me.today|0);
   $('mys').textContent=`Сегодня поставил: ${fmt(me.today|0)} · всего: ${fmt(me.total|0)}`}
-async function loadMe(){if(!sb)return;const {data}=await sb.rpc('my_stats',{pid:PID});if(data)setMe(data)}
+async function loadMe(){if(!sb)return;const {data,error}=await sb.rpc('my_stats',{pid:PID});if(data)setMe(data);if(!error)nameAsk()}
+// без имени на сайт не пускаем; если база не ответила — не мешаем
+function nameAsk(){const need=!(me.nick||'').trim(),g=$('ng');if(need===g.classList.contains('show'))return;g.classList.toggle('show',need);if(need)$('ngn').focus();else document.activeElement&&document.activeElement.blur()}
+async function saveNick(v){                          // '' — сохранено, иначе текст ошибки
+  const {data,error}=await sb.rpc('set_nick',{pid:PID,nick:v});
+  if(!error){setMe({nick:data});nameAsk();return ''}
+  const m=error.message||'';return /length/.test(m)?'Имя — от 2 до 16 символов':/bad nick/.test(m)?'Такое имя нельзя, придумай другое':/slow down/.test(m)?'Слишком быстро! Подожди секунду':'Не получилось, попробуй ещё раз'}
+$('ngf').addEventListener('submit',async e=>{e.preventDefault();const v=$('ngn').value.trim(),b=$('ngo');$('nge').textContent='';
+  if(v.length<2)return void($('nge').textContent='Имя — от 2 до 16 символов');
+  b.disabled=true;let r='Не получилось, попробуй ещё раз';try{r=await saveNick(v)}catch(x){}b.disabled=false;$('nge').textContent=r;if(!r)say('Привет, '+me.nick+'!')});
+$('ng').addEventListener('keydown',e=>e.stopPropagation());
 async function openMe(){
   $('mep').classList.add('show');$('nk').value=me.nick||'';setMe({});
   const R=$('rec');R.textContent='Загружаю…';
@@ -811,8 +827,9 @@ async function connect(){
   if(SUPABASE_URL==='ВСТАВЬ_СЮДА'){status('off','База не подключена — галочки видишь только ты (см. инструкцию)');return}
   if(!window.supabase){status('off','Не загрузилась библиотека Supabase');return}
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  loadMe().catch(()=>{});                          // имя спрашиваем сразу, не дожидаясь поля
   const ch=sb.channel('checkboxes');CH=ch;
-  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
+  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('broadcast',{event:'redraw'},p=>reRows(p.payload&&p.payload.r)).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'palette'},()=>loadPalette())
     .on('postgres_changes',{event:'*',schema:'public',table:'px'},p=>{if(p.eventType==='DELETE'){const o=p.old&&p.old.cell;if(o!=null)ovDel(o)}else if(p.new)ovPut(p.new.cell,p.new.rgb,p.new.base,p.new.fx);changed()})
@@ -953,6 +970,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
 let MINE={order:[],hide:[],names:{},custom:[]};
 try{const m=JSON.parse(localStorage.getItem('galochka-mypal')||'null');if(m&&typeof m==='object')MINE={order:Array.isArray(m.order)?m.order.filter(Number.isInteger):[],hide:Array.isArray(m.hide)?m.hide.filter(Number.isInteger):[],names:(m.names&&typeof m.names==='object')?m.names:{},custom:Array.isArray(m.custom)?m.custom.filter(c=>c&&Number.isInteger(c.id)&&c.id>=100&&/^#[0-9a-f]{6}$/i.test(c.hex)).slice(0,32):[]}}catch(e){}
 LOCALOV.forEach(([cell,c,b])=>{const m=MINE.custom.find(x=>x.id===c);if(m)ovPut(cell,parseInt(m.hex.slice(1),16),b)});     // пока база недоступна, свои оттенки видны хотя бы у автора
+if(!pass)MINE.custom=MINE.custom.filter(c=>!c.fx);
 MINE.custom.forEach(c=>{CUS[c.id]={name:String(c.name||'Мой цвет').slice(0,16),hex:c.hex.toLowerCase(),px:pxOf(c.hex.toLowerCase()),fx:fxOf(c.fx)}});
 function allMine(){const o=MINE.order.filter(k=>ORD.includes(k)||CUS[k]);ORD.forEach(k=>{if(!o.includes(k))o.push(k)});Object.keys(CUS).forEach(k=>{if(!o.includes(+k))o.push(+k)});return o}
 function VIS(){const v=allMine().filter(k=>!MINE.hide.includes(k));return v.length?v:ORD.slice()}
@@ -1238,7 +1256,7 @@ const mark=()=>$('nyb').classList.toggle('off',!snow);
 $('nyb').onclick=()=>{snow=!snow;try{localStorage.setItem('galochka-snow',snow?'1':'0')}catch(e){}mark();go();say(snow?'Снег включён':'Снег выключен')};
 mark();tick();setInterval(tick,1000);new ResizeObserver(lay).observe(sc)}
 
-// ---------- мигающие цвета: анимация и меню (открывается, если в названии нового цвета написать «илья») ----------
+// ---------- мигающие цвета ----------
 if(!still)setInterval(()=>{                        // перерисовываем, только если мигающая клетка видна на экране
   if(!FXS.size||SHOW||document.hidden||$('tl').classList.contains('show'))return;
   for(const i of FXS){const x=(i%W-cx)*s,y=(Math.floor(i/W)-cy)*s;if(x>-s&&y>-s&&x<vw&&y<vh)return req()}},90);
@@ -1257,8 +1275,7 @@ function fxPaint(){
   document.querySelectorAll('#fxm button').forEach(b=>b.classList.toggle('on',b.dataset.m===fxM));
   document.querySelectorAll('#fxt button').forEach(b=>b.classList.toggle('on',+b.dataset.t===fxT))}
 function fxClose(){clearInterval(fxI);$('fxp').classList.remove('show')}
-$('cln').addEventListener('input',()=>{if($('cln').value.trim().toLowerCase()!=='илья')return;
-  $('cln').value='';$('cln').blur();$('fxn').value='';qMenu=false;fxMode();fxPaint();$('fxp').classList.add('show');clearInterval(fxI);fxDraw();fxI=setInterval(fxDraw,60)});
+$('clfx').onclick=()=>{if(!pass)return;$('fxn').value='';qMenu=false;fxMode();fxPaint();$('fxp').classList.add('show');clearInterval(fxI);fxDraw();fxI=setInterval(fxDraw,60)};
 $('fxm').onclick=e=>{const b=e.target.closest('button');if(b){fxM=b.dataset.m;fxPaint()}};
 $('fxt').onclick=e=>{const b=e.target.closest('button');if(b){fxT=+b.dataset.t;fxPaint()}};
 $('fxx').onclick=()=>{fxClose();if(qMenu){qMenu=false;fxMode()}};
@@ -1366,6 +1383,63 @@ $('qk').onclick=()=>{$('qp').classList.remove('show');if(qRead){qMark(qRead);qRe
 $('qr').onclick=async()=>{const {error}=await sb.rpc('quest_reset',{p_pass:pass,p_pid:PID});if(error)return keyErr(error)||say('Не получилось');$('qp').classList.remove('show');qMark('');await qLoad();say('Квест сброшен: нажми кнопку пипеткой')};
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('qp').classList.remove('show');qRead=''}});
 if(!still)setInterval(()=>{if(Q&&Q.spot!=null&&!document.hidden)req()},120);
+
+// после салюта все перечитывают эти строки поля: вдруг связь потеряла кадр
+let reT=0;async function reRows(r){
+  if(!sb||!Number.isInteger(r)||r<0||r>=W||Date.now()-reT<8000)return;reT=Date.now();
+  await new Promise(q=>setTimeout(q,1000+Math.random()*3000));const a=(r*W)>>>5,b=Math.min(N/32,((r+FH)*W>>>5)+1);
+  for(let f=a;f<b;f+=1000){const e=Math.min(b,f+1000),{data,error}=await sb.from('words').select('id,v').gte('id',f).lt('id',e).order('id');if(error)return;
+    const have=new Map(data.map(x=>[x.id,x.v>>>0]));for(let i=f;i<e;i++)if(!pendW.has||!pendW.has(i))words[i]=have.get(i)||0}
+  changed()}
+// ---------- «Салют» (админ): анимация галочками на пустом месте, кадры сразу пишутся в таймлапс ----------
+const FW=68,FH=76;let fwOn=false,fwStop=false;
+function fwFrames(year){                           // список кадров; кадр — Map(строка*FW+столбец → общий цвет)
+  const F=Array.from({length:34},()=>new Map()),P=(f,r,c,k)=>{r=Math.round(r);c=Math.round(c);if(F[f]&&r>=0&&r<FH&&c>=0&&c<FW)F[f].set(r*FW+c,k)};
+  // [старт, столбец, строка взрыва, цвет, второй цвет, лучей, размер, вид]
+  const B=[[0,20,26,1,0,16,14,'ball'],[4,48,20,11,4,18,15,'ring'],[8,33,30,6,5,16,16,'ball'],[12,14,20,3,0,14,12,'willow'],[13,54,28,2,0,14,13,'willow'],[17,34,18,0,1,20,17,'ring']];
+  for(const [t0,x,y,a,b,n,R,kind] of B){
+    for(let k=0;k<4;k++){const h=FH-1-(FH-1-y)*(k+1)/4;P(t0+k,h,x,0);P(t0+k,h+1,x,0);P(t0+k,h+2,x,2);P(t0+k,h+4,x+(k%2?1:-1),2)}
+    const grow=[.12,.42,.68,.86,.96,1,1.02];
+    for(let k=0;k<7;k++)for(let j=0;j<n;j++){
+      if(k>=5&&(j+k)%2)continue;const q=j/n*Math.PI*2+(kind==='ring'?.1:0),r=R*grow[k],g=k*k*(kind==='willow'?.3:.1),f=t0+4+k;
+      const at=(d,c)=>P(f,y+Math.sin(q)*d+g,x+Math.cos(q)*d,c);
+      if(k===0){at(r,8);continue}
+      at(r,k>=5?b:a);if(k<5)at(r-1.4,a);if(kind!=='ring'&&k<5)at(r-3.2,b);if(kind==='willow'&&k>1&&k<6)at(r-5,b);
+      if(kind==='ring'&&k>1&&k<5)at(r*.5,b)}}
+  // финал: год
+  const w=[...year].reduce((m,ch)=>m+FONT[ch].split('/')[0].length+1,-1)*2,x0=Math.floor((FW-w)/2),y0=30,cells=[];let x=0;
+  for(const ch of year){const g=FONT[ch].split('/');g.forEach((q,r)=>{for(let c=0;c<q.length;c++)if(q[c]==='#')for(let a=0;a<2;a++)for(let b=0;b<2;b++)cells.push([y0+r*2+a,x0+(x+c)*2+b])});x+=g[0].length+1}
+  const C=[0,1,2,1,0];for(let k=0;k<5;k++)for(const [r,c] of cells)if(k||(r+c)%2)P(28+k,r,c,C[k]);
+  for(const [r,c] of cells)if((r*7+c*3)%4===0)P(33,r+2,c,0);
+  F.push(new Map());return F}
+function fwPlace(){                                // ближайшее к экрану пустое место
+  const S=W+1,A=new Int32Array(S*S);for(let r=0;r<W;r++){let q=0;for(let c=0;c<W;c++){q+=get(r*W+c);A[(r+1)*S+c+1]=A[r*S+c+1]+q}}
+  const vx=cx+vw/2/s,vy=cy+vh/2/s;let best=null,bd=1e18;
+  for(let r=1;r+FH<W;r+=2)for(let c=1;c+FW<W;c+=2){const d=(c+FW/2-vx)**2+(r+FH/2-vy)**2;if(d>=bd)continue;
+    if(A[(r+FH)*S+c+FW]-A[r*S+c+FW]-A[(r+FH)*S+c]+A[r*S+c]===0){bd=d;best=[r,c]}}
+  return best}
+async function fwRun(){
+  if(fwOn){fwStop=true;return say('Останавливаю салют…')}
+  if(!sb||!pass)return say('Нет связи с базой');if(SHOW)showOff();if(TX)txClose();
+  const at=fwPlace();if(!at)return say('Нет пустого места '+FW+' на '+FH+' клеток');
+  const [R,C]=at,b=$('fwb');fwOn=true;fwStop=false;b.textContent='Стоп салют';
+  s=Math.min(vw/(FW+6),vh/(FH+6));clamp();cx=C+FW/2-vw/2/s;cy=R+FH/2-vh/2/s;clamp();req();
+  const F=fwFrames(String(new Date(Date.now()+15*864e5).getFullYear())),cell=k=>(R+Math.floor(k/FW))*W+C+k%FW;let prev=new Map(),bad=0;
+  for(let n=0;n<F.length;n++){
+    const cur=fwStop?new Map():F[n],cs=[],fr=[],to=[],t0=Date.now();
+    for(const [k,v] of cur)if(prev.get(k)!==v){cs.push(cell(k));fr.push(prev.has(k)?prev.get(k):-1);to.push(v)}
+    for(const [k,v] of prev)if(!cur.has(k)){cs.push(cell(k));fr.push(v);to.push(-1)}
+    if(cs.length){
+      let {error}=await sb.rpc('adm_frame',{p_pass:pass,p_cells:cs,p_from:fr,p_to:to});
+      if(error){if(keyErr(error)||/adm_frame/.test(error.message||'')){if(!/wrong key/.test(error.message||''))say('Сначала запусти salute.sql в Supabase');break}
+        if(++bad>4){say('Салют прервался: нет связи');break}n--;await new Promise(r=>setTimeout(r,1000));continue}
+      cs.forEach((i,j)=>{const now=get(i)?getC(i):-1;if(now!==fr[j])return;if(to[j]<0)words[i>>>5]&=~(1<<(i&31));else{words[i>>>5]|=1<<(i&31);setC(i,to[j])}});changed()}
+    prev=cur;if(fwStop)break;
+    await new Promise(r=>setTimeout(r,Math.max(0,(n>=28&&n<33?1000:750)-(Date.now()-t0))))}
+  if(CH)CH.send({type:'broadcast',event:'redraw',payload:{r:R}});
+  const done=!prev.size;fwOn=false;b.textContent='Салют';tlAt=0;
+  if(done)say(fwStop?'Салют остановлен':'Салют записан! Нажми «Таймлапс» и выбери «Моё место»')}
+$('fwb').onclick=fwRun;
 
 colors();resize();stats();connect();
 }
