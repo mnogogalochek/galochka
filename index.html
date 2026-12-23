@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-24-e">
+<meta name="site-version" content="2026-12-24-f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,6 +147,19 @@ body.txt #txp{display:flex}body.txt #zoom,body.txt #pos{display:none}#txi{font:1
 /* «Игроки»: листается вся панель целиком, заголовок остаётся сверху */
 #plp,#gap{position:fixed;top:10px;max-height:calc(100dvh - 20px)!important;z-index:8}#plp{overflow:auto!important;overscroll-behavior:contain}#plp>*{flex:none}#plp .phd{position:sticky;top:-14px;z-index:1;background:#111;margin:-14px 0 0;padding:14px 0 6px}#pll{overflow:visible;min-height:0}
 #plu{display:grid;grid-template-columns:1fr 1fr;gap:6px}#plu button{padding:0 6px;font-size:15px;line-height:1.15;min-height:44px}#plu #plo{grid-column:1/-1}
+/* панель админа слева (только компьютер) */
+#ap{display:none}
+body.apd:not(.apon) #admt{display:inline-block!important}body.apon{padding-left:264px}
+body.apon #ap{display:block;position:fixed;left:0;top:0;bottom:0;width:264px;overflow:auto;background:#111;color:#fff;padding:12px;z-index:3}
+body.apon h1{font-size:clamp(22px,2.6vw,34px)}body.apon header{gap:8px;padding-top:10px}body.apon .num{font-size:26px}
+.aph{display:flex;justify-content:space-between;align-items:center}.aph h2{margin:0;font:800 20px Unbounded,sans-serif}
+#ap h3{margin:9px 0 5px;font:700 14px Manrope,sans-serif;color:#b9c0dd}#ap button{font-size:14px;min-height:36px;padding:3px 6px;line-height:1.15}
+.apg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.apg button{letter-spacing:-.01em;display:block!important;width:100%;border-radius:10px;background:var(--deep);color:#fff;justify-content:center}
+.apg button.on{background:#ffd60a;color:#111}.apg #plb{background:#ffd60a;color:#111}.apg #wts{display:block!important;grid-column:1/-1;font-size:13px}.apg #wts:empty{display:none!important}
+#apf{gap:6px}#apq{flex:1;width:100%;min-height:36px;font-size:15px;background:#222}
+#apl{display:grid;gap:4px;margin:6px 0}#apl button{display:flex;align-items:center;gap:8px;text-align:left;background:#1e1e1e;color:#fff;min-height:32px;padding:2px 10px}#apl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#apl i{width:9px;height:9px;border-radius:50%;background:#3dff8a;flex:none}#apl small{color:#b9c0dd;font-size:12px}#apl p{margin:0;font-size:14px;color:#b9c0dd}
+body.svw{padding-left:0!important}body.svw #ap{display:none!important}#whop{display:none}.admin #whop{display:block}
 /* письмо от админа на весь экран */
 #lt{position:fixed;inset:0;z-index:44;display:none;background:#1630d6;color:#fff;padding:24px 18px;overflow:auto}#lt.show{display:flex}
 #lt>div{margin:auto;width:min(620px,100%);display:grid;gap:16px;text-align:center;justify-items:center}#lt svg{width:72px;height:auto;color:#ffd60a}
@@ -275,6 +288,12 @@ body.mini header{padding-block:8px}
   </div>
   <div class="prow"><div id="pal" role="group" aria-label="Цвет галочки"></div><div id="pctl"><button id="ep" aria-label="Пипетка" title="Пипетка: нажми на галочку, чтобы взять её цвет (клавиша I)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.7 5.3l-2-2a1.5 1.5 0 0 0-2.1 0L13.5 6.4l-1-1-1.4 1.4 1 1L4 14.8V20h5.2l7.4-7.4 1 1 1.4-1.4-1-1 3.1-3.1a1.5 1.5 0 0 0 0-2.1zM8.4 18H6v-2.4l7.5-7.5 2.4 2.4z" fill="currentColor"/></svg></button><button id="hd" aria-label="Свернуть шапку" title="Свернуть шапку">▲</button></div></div>
 </header>
+<aside id="ap" aria-label="Управление админа"><div class="aph"><h2>Админ</h2><button id="apx" title="Спрятать панель. Вернуть: кнопка «Админ» вверху">Скрыть</button></div>
+  <h3>Люди <span id="apn"></span></h3><form id="apf"><input id="apq" placeholder="Найти по нику" aria-label="Найти игрока по нику" autocomplete="off"><button aria-label="Найти">➜</button></form>
+  <div id="apl"></div><div class="apg" data-g="people"></div>
+  <h3>Рисование</h3><div class="apg" data-g="draw"></div>
+  <h3>Поле</h3><div class="apg" data-g="field"></div>
+  <h3>Сайт</h3><div class="apg" data-g="site"></div></aside>
 <main>
   <canvas id="cv" aria-label="Поле из миллиона галочек. Нажмите на квадрат, чтобы поставить или убрать галочку."></canvas>
   <canvas id="nys" aria-hidden="true"></canvas><div id="nyg" aria-hidden="true"></div>
@@ -321,7 +340,7 @@ body.mini header{padding-block:8px}
     <form id="chf"><textarea id="chi" maxlength="500" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <button id="chx">Закрыть</button></div>
   <div id="who" role="dialog" aria-label="Кто поставил галочку"><span class="soft" id="whos">Поставил(а):</span><b id="whon"></b><span class="soft" id="whot"></span>
-    <div class="row"><button id="whow" class="go">Написать</button><button id="whox">Закрыть</button></div></div>
+    <div class="row"><button id="whop">Открыть игрока</button><button id="whow" class="go">Написать</button><button id="whox">Закрыть</button></div></div>
   <div class="panel" id="dmp" role="dialog" aria-label="Личные сообщения"><div style="display:flex;gap:8px;align-items:center"><button id="dmback">‹ Назад</button><h2 id="dmt">Сообщения</h2></div>
     <p class="soft" id="dmn" style="margin:0">Не пиши телефон, адрес и ссылки — такие сообщения не отправятся. Админ может проверять переписку.</p>
     <div id="dml"></div>
@@ -594,7 +613,7 @@ function showAdmin(){
   if(location.hash==='#logout'){pass='';try{localStorage.removeItem('galochka-key')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
   const m=location.hash.match(/^#admin-([a-z0-9]{8,64})$/);
   if(m){pass=m[1];try{localStorage.setItem('galochka-key',pass)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
-  document.body.classList.toggle('admin',!!pass)}
+  document.body.classList.toggle('admin',!!pass);setTimeout(()=>apLay())}
 addEventListener('hashchange',showAdmin);showAdmin();
 // режим выделения рамкой: 'erase' — ластик, 'place' — выбор рисунка в топ
 function setMode(m){mode=m;selA=null;selR=null;asking=false;$('ask').classList.remove('show');$('plc').classList.remove('show');
@@ -704,7 +723,7 @@ $('topx').onclick=()=>$('top').classList.remove('show');
 // «Обновить»: свежая версия сайта мимо кэша; галочки в базе, ключ админа в браузере — всё остаётся
 const fresh=()=>location.replace(location.pathname+'?v='+Date.now());
 $('rf').onclick=fresh;$('updb').onclick=fresh;
-$('admt').onclick=()=>{const o=document.body.classList.toggle('admopen');$('admt').textContent=o?'Админ ▴':'Админ ▾'};
+$('admt').onclick=()=>{if(apWide.matches)return apSet(!apOpen);const o=document.body.classList.toggle('admopen');$('admt').textContent=o?'Админ ▴':'Админ ▾'};
 $('lo').onclick=()=>{try{localStorage.removeItem('galochka-key')}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 // ---------- резервные копии (только админ) ----------
 async function openBk(){
@@ -922,7 +941,7 @@ async function connect(){
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
         pxLoad.then(ok=>{status(ok?'live':'off','Общее поле: все видят изменения сразу · '+(ok?'оттенки ✓ '+fmt(OV.size):'оттенки ✗'));if(ok)migratePx()});
-        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);qLoad();gLoad();scAsk();
+        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);qLoad();gLoad();scAsk();apPeople();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
@@ -991,12 +1010,12 @@ cv.addEventListener('contextmenu',async e=>{
   e.preventDefault();if(!fine.matches||!sb)return;
   const p=local(e),c=Math.floor(cx+p.x/s),r=Math.floor(cy+p.y/s);if(c<0||c>=W||r<0||r>=W)return;
   const box=$('who');box.style.left=Math.min(p.x+8,vw-230)+'px';box.style.top=Math.min(p.y+8,vh-140)+'px';
-  if(!get(r*W+c)){whoInfo=null;$('whos').textContent='';$('whon').textContent='Пустая клетка';$('whot').textContent='№ '+fmt(r*W+c+1);$('whow').style.display='none';box.classList.add('show');return}
-  $('whos').textContent='Поставил(а):';$('whon').textContent='…';$('whot').textContent='';$('whow').style.display='none';box.classList.add('show');
+  if(!get(r*W+c)){whoInfo=null;$('whos').textContent='';$('whon').textContent='Пустая клетка';$('whot').textContent='№ '+fmt(r*W+c+1);$('whow').style.display=$('whop').style.display='none';box.classList.add('show');return}
+  $('whos').textContent='Поставил(а):';$('whon').textContent='…';$('whot').textContent='';$('whow').style.display=$('whop').style.display='none';box.classList.add('show');
   const {data,error}=await sb.rpc('who',{cell:r*W+c});
   if(error){$('whon').textContent=/who/.test(error.message||'')?'Сначала запусти SQL для «кто поставил»':'Не удалось узнать';return}
   if(!data){whoInfo=null;$('whon').textContent='Неизвестно';$('whot').textContent='галочка поставлена до того, как сайт начал это запоминать';return}
-  whoInfo=data;$('whon').textContent=data.nick;$('whot').textContent=ago(data.at);
+  whoInfo=data;$('whop').style.display='';$('whon').textContent=data.nick;$('whot').textContent=ago(data.at);
   const mine=data.pub===myPub;$('whow').style.display=mine?'none':'';if(mine)$('whot').textContent='Это твоя галочка · '+ago(data.at);
 });
 let myPub=null;async function loadPub(){if(sb){const {data}=await sb.rpc('my_pub',{pid:PID});myPub=data||null}}
@@ -1483,6 +1502,32 @@ $('qk').onclick=()=>{$('qp').classList.remove('show');if(qRead){qMark(qRead);qRe
 $('qr').onclick=async()=>{const {error}=await sb.rpc('quest_reset',{p_pass:pass,p_pid:PID});if(error)return keyErr(error)||say('Не получилось');$('qp').classList.remove('show');qMark('');await qLoad();say('Квест сброшен: нажми кнопку пипеткой')};
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('qp').classList.remove('show');qRead=''}});
 if(!still)setInterval(()=>{if(Q&&Q.spot!=null&&!document.hidden)req()},120);
+
+// ---------- панель админа на компьютере: кнопки переезжают из шапки в столбик слева ----------
+const apWide=matchMedia('(min-width:901px)'),apMap={people:['plb','dma'],draw:['txb','rc','er','fwb'],field:['pk','gsp','bk','rf'],site:['wt','lo','wts']};let apOpen=true,apIn=false;
+try{apOpen=localStorage.getItem('galochka-ap')!=='0'}catch(e){}
+const apHome=Object.values(apMap).flat().map(id=>{const m=document.createComment(id);$(id).before(m);return [$(id),m]});
+function apLay(){
+  const d=!!pass&&apWide.matches,on=d&&apOpen;document.body.classList.toggle('apd',d);document.body.classList.toggle('apon',on);
+  if(d)$('admt').textContent='Админ';else if(apIn)$('admt').textContent=document.body.classList.contains('admopen')?'Админ ▴':'Админ ▾';
+  if(d!==apIn){apIn=d;if(d)for(const g in apMap)apMap[g].forEach(id=>document.querySelector(`#ap [data-g=${g}]`).append($(id)));else apHome.forEach(([b,m])=>m.after(b))}
+  if(on)apPeople()}
+function apSet(v){apOpen=v;try{localStorage.setItem('galochka-ap',v?'1':'0')}catch(e){}apLay()}
+$('apx').onclick=()=>apSet(false);apWide.addEventListener('change',apLay);
+function plOpen(x){document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));chatOpen=false;dmOpen=false;$('plp').classList.add('show');plWho=x||null;plLoad()}
+async function apPeople(){                          // кто сейчас в сети: нажал на имя — открылся игрок
+  if(!sb||!pass||!apOpen||!apWide.matches||document.hidden)return;
+  const {data,error}=await sb.rpc('adm_players',{p_pass:pass,p_filter:'online',p_q:'',p_off:0});if(error||!data)return;
+  const L=$('apl');L.textContent='';$('apn').textContent='· в сети '+fmt(data.online);
+  data.list.slice(0,4).forEach(x=>{const b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('b'),q=document.createElement('small');n.textContent=x.nick;q.textContent=x.pid===PID?'это ты':x.today?'+'+fmt(x.today):'';b.title='Открыть игрока';b.append(i,n,q);b.onclick=()=>plOpen(x);L.append(b)});
+  if(!data.list.length){const p=document.createElement('p');p.textContent='Сейчас никого нет';L.append(p)}
+  if(data.online>4){const b=document.createElement('button');b.textContent='Ещё '+fmt(data.online-4);b.onclick=()=>{plF='online';plOpen()};L.append(b)}}
+setInterval(apPeople,20000);
+$('apf').onsubmit=e=>{e.preventDefault();$('plq').value=$('apq').value.trim();plF='all';plOpen()};
+$('whop').onclick=async()=>{                        // правый клик по галочке → сразу карточка автора
+  if(!whoInfo)return;$('who').classList.remove('show');const n=whoInfo.nick,{data,error}=await sb.rpc('adm_players',{p_pass:pass,p_filter:'all',p_q:n,p_off:0});
+  if(error)return keyErr(error)||say('Не получилось');const m=data.list.filter(x=>x.nick===n);if(m.length===1)return plOpen(m[0]);$('plq').value=n;plF='all';plOpen()};
+apLay();
 
 // ---------- экран игрока: сайт отдаёт место на поле и палитру, только пока админ смотрит ----------
 let scOn=false,scT=0,scP=null;
