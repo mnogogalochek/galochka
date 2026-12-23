@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-24-f">
+<meta name="site-version" content="2026-12-24-g">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,6 +147,14 @@ body.txt #txp{display:flex}body.txt #zoom,body.txt #pos{display:none}#txi{font:1
 /* «Игроки»: листается вся панель целиком, заголовок остаётся сверху */
 #plp,#gap{position:fixed;top:10px;max-height:calc(100dvh - 20px)!important;z-index:8}#plp{overflow:auto!important;overscroll-behavior:contain}#plp>*{flex:none}#plp .phd{position:sticky;top:-14px;z-index:1;background:#111;margin:-14px 0 0;padding:14px 0 6px}#pll{overflow:visible;min-height:0}
 #plu{display:grid;grid-template-columns:1fr 1fr;gap:6px}#plu button{padding:0 6px;font-size:15px;line-height:1.15;min-height:44px}#plu #plo{grid-column:1/-1}
+/* чат */
+#dmp{position:fixed;left:auto;right:10px;top:10px;bottom:10px;transform:none;width:min(390px,calc(100vw - 20px));max-width:none;max-height:none!important;min-width:0!important;z-index:8;justify-content:flex-start;gap:8px}
+#dml{flex:1 1 0!important;min-height:0;max-height:none;overscroll-behavior:contain}#dml .item{flex:none;width:100%;min-height:48px;height:auto;text-align:left;font-weight:500;white-space:normal;background:#1e1e1e;color:#fff}
+#dml .item i{width:10px;height:10px;border-radius:50%;background:#555;flex:none}#dml .item i.lv{background:#3dff8a}#dml .item i.nw{background:#ff3b30}#dml .item small{display:block;color:#b9c0dd;font-size:13px}#dml .item b{all:unset;font-weight:700;overflow-wrap:anywhere}
+#dml h3{margin:8px 0 0;font:700 14px Manrope,sans-serif;color:#b9c0dd}#dmn{margin:0;font-size:12px;line-height:1.35;color:#b9c0dd}#dmq{width:100%}#dmi{min-width:0}
+.bub .who{all:unset;display:block;cursor:pointer;font-weight:800;font-size:13px;color:#1630d6;margin-bottom:1px}.bub .who:focus-visible{outline:2px solid #1630d6;border-radius:4px}.bub .who.ad{color:#c2185b}.bub.me .who{display:none}
+.bub.sel{box-shadow:0 0 0 3px #ffd60a}.acts{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}.acts button{min-height:36px;font-size:14px;padding:0 10px}
+@media(min-width:901px){body:has(#dmp.show){padding-right:410px}}@media(max-width:600px){#dmp{left:8px;right:8px;width:auto;top:8px;bottom:8px}}
 /* панель админа слева (только компьютер) */
 #ap{display:none}
 body.apd:not(.apon) #admt{display:inline-block!important}body.apon{padding-left:264px}
@@ -257,7 +265,7 @@ body.mini header{padding-block:8px}
 <body>
 <header>
   <div class="top">
-    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail" title="Личные сообщения"><span>Сообщения</span><i></i></button><button id="nyb" class="mail" title="Включить или выключить снег"><span id="nyt"></span></button><button id="dma" class="mail adm" title="Проверить личные сообщения">Личка (проверка)</button></div>
+    <div class="ttl"><div class="pills"><button id="ml" class="mail" title="Написать админу"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="mlt">Письмо админу</span><i id="mld"></i></button><button id="dmb" class="mail" title="Общий чат и личные сообщения"><span>Чат</span><i></i></button><button id="nyb" class="mail" title="Включить или выключить снег"><span id="nyt"></span></button><button id="dma" class="mail adm" title="Последние 200 личных сообщений">Вся личка</button></div>
     <h1>Миллион галочек <span class="by">by ilia</span></h1></div>
     <div class="num"><span id="cnt">0</span><small>из 1 000 000</small></div>
   </div>
@@ -320,7 +328,7 @@ body.mini header{padding-block:8px}
     <p class="soft" id="txh"></p><div class="fxg"><button id="txy">Написать</button><button id="txu">Отменить</button><button id="txx">Закрыть</button></div></div>
   <div class="panel" id="plp" role="dialog" aria-label="Игроки"><div class="phd"><button id="plk">‹ Назад</button><h2 id="plt">Игроки</h2><button id="plz" aria-label="Закрыть">✕</button></div>
     <div id="plm"><div class="row"><button data-f="online">В сети</button><button data-f="all">Все</button><button data-f="banned">Бан</button><button data-f="feed">Лента</button></div><input id="plq" placeholder="Найти по нику" aria-label="Найти по нику" autocomplete="off"></div>
-    <div id="pla"><p class="soft" id="pli"></p><div id="plu"><button id="plw" class="go">Написать письмо</button><button id="plg">Показать галочки</button><button id="plh">Подарить мигающие</button><button id="plv">Смотреть экран</button><button id="plo">Забанить</button></div></div>
+    <div id="pla"><p class="soft" id="pli"></p><div id="plu"><button id="plw" class="go">Написать письмо</button><button id="plg">Показать галочки</button><button id="plh">Подарить мигающие</button><button id="plv">Смотреть экран</button><button id="pld">Переписка</button><button id="plq2">Запретить чат</button><button id="plo">Забанить</button></div></div>
     <div id="pll"></div><button id="pln">Показать ещё</button></div>
   <div class="panel" id="gap" role="dialog" aria-label="Подарить мигающие цвета"><h2 id="gah"></h2><p class="soft" id="gas" role="status"></p>
     <div class="fxl">Сколько мигающих цветов он сможет выбрать</div>
@@ -341,11 +349,13 @@ body.mini header{padding-block:8px}
     <button id="chx">Закрыть</button></div>
   <div id="who" role="dialog" aria-label="Кто поставил галочку"><span class="soft" id="whos">Поставил(а):</span><b id="whon"></b><span class="soft" id="whot"></span>
     <div class="row"><button id="whop">Открыть игрока</button><button id="whow" class="go">Написать</button><button id="whox">Закрыть</button></div></div>
-  <div class="panel" id="dmp" role="dialog" aria-label="Личные сообщения"><div style="display:flex;gap:8px;align-items:center"><button id="dmback">‹ Назад</button><h2 id="dmt">Сообщения</h2></div>
-    <p class="soft" id="dmn" style="margin:0">Не пиши телефон, адрес и ссылки — такие сообщения не отправятся. Админ может проверять переписку.</p>
-    <div id="dml"></div>
-    <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
-    <div style="display:flex;gap:8px"><button id="dmblk">Заблокировать</button><button id="dmx" style="flex:1">Закрыть</button></div></div>
+  <div class="panel" id="dmp" role="dialog" aria-label="Чат"><div class="phd"><button id="dmback">‹ Назад</button><h2 id="dmt">Чат</h2><button id="dmx" aria-label="Закрыть">✕</button></div>
+    <div class="fxg" id="dmtabs"><button data-t="all">Общий</button><button data-t="dm">Личные</button></div>
+    <input id="dmq" maxlength="16" placeholder="Кому написать? Найди по имени" aria-label="Найти человека по имени" autocomplete="off">
+    <div id="dml" aria-live="polite"></div>
+    <form id="dmf"><textarea id="dmi" maxlength="300" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button aria-label="Отправить">➜</button></form>
+    <button id="dmblk">Заблокировать</button>
+    <p class="soft" id="dmn">Без мата, ссылок и телефонов. Не пиши, где живёшь. Админ может читать все сообщения, и личные тоже.</p></div>
   <div class="panel" id="cvp" role="dialog" aria-label="Выбор цвета"><h2>Цвета</h2><div id="cvl"></div><button id="cvadd">+ Добавить цвет</button><form id="cvf"><input type="color" id="cvc" value="#808080" aria-label="Выбрать цвет"><input id="cvn" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="cvok">Добавить</button></form><button id="cvx">Закрыть</button></div>
   <div class="panel" id="clp" role="dialog" aria-label="Палитра цветов"><h2>Палитра цветов</h2><p class="soft" style="margin:0">Это твоя личная палитра: порядок ▲▼, названия и скрытые цвета (✕) видишь только ты, на поле ничего не меняется. «+ Цвет» добавляет цвет в твою палитру. Клетки, нарисованные им, все видят в точном оттенке, но в палитре у других этого цвета нет.</p><div id="cll"></div><form id="clf"><input type="color" id="clc" value="#808080" aria-label="Выбрать цвет"><input id="clh" maxlength="7" placeholder="#rrggbb" aria-label="Код цвета" autocomplete="off" spellcheck="false"><input id="cln" maxlength="16" placeholder="Название" aria-label="Название цвета" autocomplete="off"><button id="clok">Добавить</button></form><p class="soft" id="cver" style="margin:0;font-size:12px;opacity:.6"></p><div class="row"><button id="cla">+ Цвет</button><button id="cls">Сохранить</button><button id="clx">Закрыть</button></div></div>
   <div class="panel" id="fxp" role="dialog" aria-label="Мигающий цвет"><h2>Мигающий цвет</h2><canvas id="fxv" aria-hidden="true"></canvas>
@@ -760,7 +770,7 @@ async function checkVer(){
 // новая версия ставится сама, когда человек ничем не занят: 8 секунд не трогает сайт и ничего не открыто
 let verNew=false,actT=Date.now();['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,()=>{actT=Date.now()},{passive:true,capture:true}));
 setInterval(()=>{
-  if(!verNew||pendW.size||TX||SHOW||sv||fwOn)return;const busy=document.querySelector('.panel.show')||['ng','gf','lt','qp','tl'].some(x=>$(x)&&$(x).classList.contains('show'));
+  if(!verNew||pendW.size||TX||SHOW||sv||fwOn)return;const busy=document.querySelector('.panel.show:not(#dmp)')||$('dmi').value.trim()||['ng','gf','lt','qp','tl'].some(x=>$(x)&&$(x).classList.contains('show'));
   if(busy||(!document.hidden&&Date.now()-actT<8000))return;
   try{if(Date.now()-(+sessionStorage.getItem('galochka-upd')||0)<3e5)return;sessionStorage.setItem('galochka-upd',Date.now());sessionStorage.setItem('galochka-cam',JSON.stringify([cx+vw/2/s,cy+vh/2/s,s]))}catch(e){return}
   location.replace(location.pathname+'?v='+Date.now())},2000);
@@ -941,7 +951,7 @@ async function connect(){
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
         pxLoad.then(ok=>{status(ok?'live':'off','Общее поле: все видят изменения сразу · '+(ok?'оттенки ✓ '+fmt(OV.size):'оттенки ✗'));if(ok)migratePx()});
-        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);qLoad();gLoad();scAsk();apPeople();
+        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);qLoad();gLoad();scAsk();apPeople();chCheck();try{if(sessionStorage.getItem('galochka-chat')&&!chOpen())showDm()}catch(e){}
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
@@ -972,7 +982,7 @@ function letter(list){
   $('lt').classList.add('show');$('lt').scrollTop=0;if(!$('ng').classList.contains('show')&&!$('gf').classList.contains('show'))$('lty').focus()}
 function ltRead(){try{localStorage.setItem('galochka-seen',ltId)}catch(e){}$('lt').classList.remove('show');$('ml').classList.remove('new')}
 $('ltx').onclick=ltRead;
-$('lty').onclick=()=>{ltRead();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));if(dmOpen){dmOpen=false;dmWith=null}if(pass)thread={pid:PID,nick:me.nick||'Я'};showChat();$('chi').focus()};
+$('lty').onclick=()=>{ltRead();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));chClose();if(pass)thread={pid:PID,nick:me.nick||'Я'};showChat();$('chi').focus()};
 async function showChat(){
   $('chat').classList.add('show');chatOpen=true;$('chb').style.display=pass&&thread?'':'none';
   $('chf').style.display=!pass||thread?'flex':'none';$('chn').style.display=pass?'none':'';
@@ -1020,50 +1030,83 @@ cv.addEventListener('contextmenu',async e=>{
 });
 let myPub=null;async function loadPub(){if(sb){const {data}=await sb.rpc('my_pub',{pid:PID});myPub=data||null}}
 $('whox').onclick=()=>$('who').classList.remove('show');
-$('whow').onclick=()=>{$('who').classList.remove('show');if(whoInfo){dmWith={pub:whoInfo.pub,nick:whoInfo.nick};showDm()}};
-function dmBubbles(list){const L=$('dml');L.textContent='';
-  if(!list.length){const p=document.createElement('p');p.className='soft';p.textContent='Сообщений пока нет — напиши первым!';L.append(p)}
-  for(const m of list.slice().reverse()){const d=document.createElement('div');d.className='bub '+(m.mine?'me':'oth');d.textContent=m.body;
-    const t=document.createElement('small');t.textContent=ago(m.at);d.append(t);L.append(d)}
-  L.scrollTop=L.scrollHeight}
-async function checkDm(){if(!sb)return[];const {data}=await sb.rpc('dm_threads',{pid:PID});
-  const n=(data||[]).reduce((a,x)=>a+(x.unread|0),0);$('dmb').classList.toggle('new',n>0);$('dmb').firstChild.textContent=n?`Сообщения (${n})`:'Сообщения';return data||[]}
-async function showDm(){
-  $('dmp').classList.add('show');dmOpen=true;$('dmback').style.display=dmWith?'':'none';
-  $('dmf').style.display=dmWith?'flex':'none';$('dmblk').style.display=dmWith?'':'none';
-  if(!dmWith){$('dmt').textContent='Сообщения';const L=$('dml');L.textContent='Загружаю…';const list=await checkDm();L.textContent='';
-    if(!list.length){L.textContent=fine.matches?'Пока пусто. Нажми правой кнопкой на чью-нибудь галочку, чтобы написать её автору.':'Пока пусто. Когда тебе напишут, переписка появится здесь — и ты сможешь ответить.';return}
-    for(const x of list){const it=document.createElement('div');it.className='item thr';
-      if(x.unread)it.append(Object.assign(document.createElement('i'),{className:'dot'}));
-      const sp=document.createElement('span');sp.textContent=x.nick+': '+(x.last_mine?'ты: ':'')+x.last_body.slice(0,60);
-      const t=document.createElement('small');t.className='soft';t.textContent=ago(x.last_at);t.style.flex='none';
-      it.append(sp,t);it.onclick=()=>{dmWith={pub:x.pub,nick:x.nick};showDm()};L.append(it)}
-    return}
-  $('dmt').textContent=dmWith.nick;
-  const {data,error}=await sb.rpc('dm_msgs',{pid:PID,other_pub:dmWith.pub});
-  if(error){$('dml').textContent=/dm_msgs/.test(error.message||'')?'Сначала запусти SQL для личных сообщений':'Не удалось загрузить';return}
-  dmBubbles(data||[]);checkDm();
-}
-$('dmb').onclick=()=>{if(dmOpen){$('dmp').classList.remove('show');dmOpen=false}else{dmWith=null;showDm()}};
-$('dmx').onclick=()=>{$('dmp').classList.remove('show');dmOpen=false;dmWith=null};
-$('dmback').onclick=()=>{dmWith=null;showDm()};
+$('whow').onclick=()=>{$('who').classList.remove('show');if(whoInfo){dmWith={pub:whoInfo.pub,nick:whoInfo.nick};dmAs=null;chTab='dm';showDm()}};
+let chTab='all',chMsgs=[],chMore=false,chSel=0,chLast=0,dmAs=null,chTry=0;try{chLast=+localStorage.getItem('galochka-chat-seen')||0}catch(e){}
+const chOpen=()=>$('dmp').classList.contains('show');
+const chErr=m=>/no name/.test(m)?'Сначала напиши своё имя':/muted/.test(m)?'Админ запретил тебе писать в чат':/banned/.test(m)?'Админ тебя забанил: писать нельзя':/bad text/.test(m)?'Так нельзя: без мата, телефонов и ссылок':/blocked/.test(m)?'Вы не можете писать друг другу: кто-то из вас заблокировал другого':/slow down/.test(m)?'Слишком быстро, подожди пару секунд':/length/.test(m)?'Слишком длинное сообщение':/self/.test(m)?'Себе писать нельзя':/chat_|adm_dm|adm_mute|adm_chat/.test(m)?'Чат ещё не включён: админу нужно запустить chat.sql':'Не получилось, попробуй ещё раз';
+const chRing=()=>CH&&CH.send({type:'broadcast',event:'dm',payload:{}});
+function chNote(txt){const p=document.createElement('p');p.className='soft';p.style.margin='0';p.textContent=txt;$('dml').append(p)}
+function bub(body,at,mine){const d=document.createElement('div');d.className='bub '+(mine?'me':'oth');d.append(body);const s=document.createElement('small');s.textContent=ago(at);d.append(s);return d}
+function row(ic,title,sub,fn){const b=document.createElement('button'),i=document.createElement('i'),sp=document.createElement('span'),n=document.createElement('b'),q=document.createElement('small');b.className='item';i.className=ic;n.textContent=title;q.textContent=sub;sp.append(n,q);b.append(i,sp);b.onclick=fn;$('dml').append(b);return b}
+function dmBubbles(list,empty){const L=$('dml');L.textContent='';if(!list.length)chNote(empty||'Сообщений пока нет, напиши первым!');for(const m of list.slice().reverse())L.append(bub(m.body,m.at,m.mine));L.scrollTop=L.scrollHeight}
+let dmN=0,chNew=false;const chPill=()=>{$('dmb').classList.toggle('new',dmN>0||chNew);$('dmb').firstChild.textContent=dmN?`Чат (${dmN})`:'Чат'};
+async function checkDm(){if(!sb)return[];const {data}=await sb.rpc('dm_threads',{pid:PID});dmN=(data||[]).reduce((a,x)=>a+(x.unread|0),0);chPill();return data||[]}
+async function chFetch(before){const a={p_pid:PID,p_before:before||null};if(pass)a.p_pass=pass;const {data,error}=await sb.rpc('chat_list',a);if(error)throw error;return data||[]}
+async function chCheck(){                           // новое в общем чате, пока он закрыт
+  if(!sb||(chOpen()&&chTab==='all'&&!dmAs))return;try{const d=await chFetch();chNew=!!d.length&&d[0].id>chLast&&!d[0].mine;chPill()}catch(e){}}
+function chPaint(stay){
+  const L=$('dml'),bottom=L.scrollHeight-L.scrollTop-L.clientHeight<60,old=L.scrollTop;L.textContent='';
+  if(chMore){const b=document.createElement('button');b.textContent='Показать старые';b.style.flex='none';b.onclick=async()=>{try{const d=await chFetch(chMsgs[chMsgs.length-1].id),h=L.scrollHeight;chMsgs=chMsgs.concat(d);chMore=d.length===60;chPaint(true);L.scrollTop=L.scrollHeight-h}catch(e){say(chErr(e.message||''))}};L.append(b)}
+  if(!chMsgs.length)chNote('Здесь видят сообщения все. Напиши первым!');
+  chMsgs.slice().reverse().forEach(m=>{
+    const w=document.createElement('button');w.className='who'+(m.adm?' ad':'');w.textContent=m.nick+(m.adm?' · админ':'')+(m.muted?' · чат запрещён':'');
+    const d=bub(m.body,m.at,m.mine);d.prepend(w);const tap=()=>{chSel=chSel===m.id?0:m.id;chPaint(true)};w.onclick=tap;if(m.mine&&pass)d.ondblclick=tap;L.append(d);
+    if(chSel!==m.id)return;d.classList.add('sel');const A=document.createElement('div');A.className='acts';const add=(n,f)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;A.append(b)};
+    if(!m.mine&&m.pub){add('Написать лично',()=>{dmWith={pub:m.pub,nick:m.nick};chTab='dm';chSel=0;showDm()});add('Заблокировать',e=>chBlock(m.pub,m.nick,e.target))}
+    if(pass){add('Удалить',async()=>{const {error}=await sb.rpc('adm_chat_del',{p_pass:pass,p_id:m.id});if(error)return keyErr(error)||say(chErr(error.message||''));chSel=0;chRing();showDm()});
+      if(!m.mine)add('Открыть игрока',()=>plByPid(m.pid,m.nick));if(!m.mine)add(m.muted?'Разрешить чат':'Запретить чат',()=>chMute(m.pid,m.nick,!m.muted))}
+    L.append(A)});
+  if(stay)L.scrollTop=old;else if(bottom||!old)L.scrollTop=L.scrollHeight;else L.scrollTop=old}
+async function chMute(pid,nick,on){const {data,error}=await sb.rpc('adm_mute',{p_pass:pass,p_pid:pid,p_on:on});if(error){keyErr(error)||say(chErr(error.message||''));return null}say(nick+(data?': писать в чат больше не может':': снова может писать в чат'));if(chOpen())showDm();return data}
+async function chBlock(pub,nick,b){
+  if(b&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно заблокировать?';return}
+  const {error}=await sb.rpc('chat_block',{p_pid:PID,p_pub:pub,p_on:true});if(error)return say(chErr(error.message||''));
+  say(nick+': заблокирован. Его сообщений не видно, и он не может тебе писать');chSel=0;if(dmWith&&dmWith.pub===pub)dmWith=null;showDm()}
+async function plByPid(pid,nick){const {data,error}=await sb.rpc('adm_players',{p_pass:pass,p_filter:'all',p_q:nick,p_off:0});if(error)return keyErr(error)||say('Не получилось');const x=data.list.find(v=>v.pid===pid);if(x)return plOpen(x);$('plq').value=nick;plF='all';plOpen()}
+async function showDm(){                            // рисует то, что сейчас открыто: общий чат, список, одну переписку или чужую (админ)
+  const my=++chTry;$('dmp').classList.add('show');dmOpen=true;const as=dmAs,all=chTab==='all'&&!as,one=as?as.other:dmWith;
+  $('dmback').style.display=as||(!all&&dmWith)?'':'none';$('dmtabs').style.display=as||(!all&&dmWith)?'none':'';$('dmq').style.display=!all&&!as&&!dmWith?'':'none';
+  $('dmf').style.display=!as&&(all||dmWith)?'flex':'none';$('dmblk').style.display=!as&&!all&&dmWith?'':'none';$('dmblk').textContent='Заблокировать';$('dmblk').dataset.sure='';
+  document.querySelectorAll('#dmtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='all')===all));
+  $('dmt').textContent=as?(one?as.nick+' и '+one.nick:'Переписки: '+as.nick):all?'Чат':dmWith?dmWith.nick:'Личные';$('dmn').style.display=as?'none':'';
+  try{
+    if(as){const {data,error}=await sb.rpc('adm_dm',{p_pass:pass,p_pid:as.pid,...(one?{p_other:one.pid}:{})});if(my!==chTry)return;if(error)throw error;
+      if(one)return dmBubbles(data||[],'Пусто');$('dml').textContent='';if(!data.length)return chNote('Личных переписок у него нет');
+      data.forEach(x=>row('',x.nick,(x.mine?as.nick+': ':'')+x.body.slice(0,60)+' · '+ago(x.at)+' · всего: '+fmt(x.n),()=>{as.other=x;showDm()}));return}
+    if(all){const d=await chFetch();if(my!==chTry)return;const older=chMsgs.filter(m=>d.length&&m.id<d[d.length-1].id),first=!chMsgs.length;if(!older.length)chMore=d.length===60;chMsgs=d.concat(older);
+      if(d.length){chLast=Math.max(chLast,d[0].id);try{localStorage.setItem('galochka-chat-seen',chLast)}catch(e){}}chNew=false;chPill();chPaint();if(first)$('dml').scrollTop=$('dml').scrollHeight;return}
+    if(dmWith){const {data,error}=await sb.rpc('dm_msgs',{pid:PID,other_pub:dmWith.pub});if(my!==chTry)return;if(error)throw error;dmBubbles(data||[]);checkDm();return}
+    const q=$('dmq').value.trim(),[T,P,B]=await Promise.all([q?[]:checkDm(),sb.rpc('chat_people',{p_pid:PID,p_q:q}),q?{data:[]}:sb.rpc('chat_blocked',{p_pid:PID})]);if(my!==chTry)return;if(P.error)throw P.error;
+    const L=$('dml'),h=x=>{const e=document.createElement('h3');e.textContent=x;L.append(e)};L.textContent='';
+    if(T.length){h('Мои переписки');T.forEach(x=>row(x.unread?'nw':'',x.nick,(x.last_mine?'ты: ':'')+x.last_body.slice(0,60)+' · '+ago(x.last_at),()=>{dmWith={pub:x.pub,nick:x.nick};showDm()}))}
+    const have=new Set(T.map(x=>x.pub)),N=P.data.filter(x=>q||x.online&&!have.has(x.pub));if(N.length){h(q?'Нашлись':'Сейчас на сайте');N.forEach(x=>row(x.online?'lv':'',x.nick,x.online?'на сайте':'не на сайте',()=>{dmWith={pub:x.pub,nick:x.nick};$('dmq').value='';showDm()}))}
+    if(!T.length&&!N.length)chNote(q?'Никого с таким именем нет':'Переписок пока нет. Найди человека по имени и напиши ему.');
+    if(B.data&&B.data.length){h('Заблокированные');B.data.forEach(x=>row('',x.nick,'Нажми, чтобы разблокировать',async()=>{const {error}=await sb.rpc('chat_block',{p_pid:PID,p_pub:x.pub,p_on:false});say(error?chErr(error.message||''):x.nick+': разблокирован');showDm()}))}
+  }catch(e){if(my===chTry&&!(as&&keyErr(e))){$('dml').textContent='';chNote(chErr(e.message||''))}}}
+function chClose(){$('dmp').classList.remove('show');dmOpen=false;dmWith=null;dmAs=null;chSel=0;try{sessionStorage.removeItem('galochka-chat')}catch(e){}}
+$('dmb').onclick=()=>{if(chOpen())return chClose();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));chatOpen=false;dmWith=null;dmAs=null;if(dmN&&!chNew)chTab='dm';showDm();try{sessionStorage.setItem('galochka-chat','1')}catch(e){}};
+$('dmx').onclick=chClose;
+$('dmback').onclick=()=>{if(dmAs){if(dmAs.other)dmAs.other=null;else{const x=dmAs.x;chClose();return plOpen(x)}}else dmWith=null;$('dml').textContent='';showDm()};
+$('dmtabs').onclick=e=>{const b=e.target.closest('button');if(b){chTab=b.dataset.t;dmWith=null;dmAs=null;chSel=0;$('dml').textContent='Загружаю…';showDm()}};
+let dmqT=0;$('dmq').oninput=()=>{clearTimeout(dmqT);dmqT=setTimeout(showDm,300)};
 $('dmi').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('dmf').requestSubmit()}});
-$('dmf').addEventListener('submit',async e=>{e.preventDefault();const v=$('dmi').value.trim();if(!v||!dmWith)return;
-  const {error}=await sb.rpc('dm_send',{pid:PID,to_pub:dmWith.pub,body:v});
-  if(error){const m=error.message||'';say(/banned/.test(m)?'Админ тебя забанил: писать другим нельзя':/bad text/.test(m)?'Так нельзя: без мата, телефонов и ссылок':/blocked/.test(m)?'Этот человек тебя заблокировал':/slow down/.test(m)?'Слишком часто — подожди минутку':/length/.test(m)?'Слишком длинное сообщение':/self/.test(m)?'Себе писать нельзя':'Не отправилось');return}
-  $('dmi').value='';CH&&CH.send({type:'broadcast',event:'dm',payload:{}});showDm()});
-$('dmblk').onclick=async()=>{if(!dmWith)return;const b=$('dmblk');
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно заблокировать?';return}
-  b.dataset.sure='';b.textContent='Заблокировать';await sb.rpc('dm_block',{pid:PID,other_pub:dmWith.pub});say('Заблокирован — больше не сможет тебе писать');dmWith=null;showDm()};
-function onDm(){if(dmOpen)showDm();else checkDm()}
-setInterval(()=>{if(sb)dmOpen?showDm():checkDm()},45000);
+let dmBusy=false;$('dmf').addEventListener('submit',async e=>{e.preventDefault();const v=$('dmi').value.trim(),all=chTab==='all';if(!v||!sb||dmBusy||(!all&&!dmWith))return;
+  if(!(me.nick||'').trim()){nameAsk();return say('Сначала напиши своё имя')}
+  dmBusy=true;const {error}=all?await sb.rpc('chat_send',{p_pid:PID,p_body:v,...(pass?{p_pass:pass}:{})}):await sb.rpc('dm_send',{pid:PID,to_pub:dmWith.pub,body:v});dmBusy=false;
+  if(error){const m=error.message||'';if(/no name/.test(m))nameAsk();return say(chErr(m))}
+  $('dmi').value='';chRing();await showDm();$('dml').scrollTop=$('dml').scrollHeight});
+$('dmblk').onclick=()=>{if(dmWith)chBlock(dmWith.pub,dmWith.nick,$('dmblk'))};
+let onDmT=0;function onDm(){clearTimeout(onDmT);onDmT=setTimeout(()=>{if(chOpen()&&!dmAs)showDm();else checkDm();chCheck()},150+Math.random()*350)}
+setInterval(()=>{if(!sb||document.hidden)return;if(chOpen()&&!dmAs){if(!chSel)showDm()}else checkDm();chCheck()},45000);
+// админ: переписки игрока (смотрим, но не пишем от его имени) и запрет чата
+$('pld').onclick=()=>{const x=plWho;$('plp').classList.remove('show');dmAs={pid:x.pid,nick:x.nick,x,other:null};$('dml').textContent='Загружаю…';showDm()};
+$('plq2').onclick=async()=>{const x=plWho,b=$('plq2');b.disabled=true;const r=await chMute(x.pid,x.nick,!x.muted);b.disabled=false;if(r!==null&&r!==undefined){x.muted=r;b.textContent=r?'Разрешить чат':'Запретить чат'}};
 // админ: проверка лички
-$('dma').onclick=async()=>{dmWith=null;$('dmp').classList.add('show');dmOpen=true;$('dmt').textContent='Личка (последние 200)';
-  $('dmback').style.display='none';$('dmf').style.display='none';$('dmblk').style.display='none';const L=$('dml');L.textContent='Загружаю…';
-  const {data,error}=await sb.rpc('admin_dms',{pass});if(error){if(!keyErr(error))L.textContent='Сначала запусти SQL для личных сообщений';return}
-  L.textContent='';if(!data||!data.length){L.textContent='Личных сообщений пока нет';return}
-  for(const x of data){const it=document.createElement('div');it.className='item';const sp=document.createElement('span');
-    sp.textContent=`${x.from_nick} → ${x.to_nick}: ${x.body}`;const t=document.createElement('small');t.className='soft';t.textContent=ago(x.at);t.style.flex='none';it.append(sp,t);L.append(it)}};
+$('dma').onclick=async()=>{document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));dmWith=null;dmAs={dump:true};chTry++;chTab='dm';$('dmp').classList.add('show');dmOpen=true;$('dmt').textContent='Вся личка';
+  ['dmback','dmf','dmblk','dmq','dmn'].forEach(k=>$(k).style.display='none');$('dmtabs').style.display='';document.querySelectorAll('#dmtabs button').forEach(b=>b.classList.remove('on'));const L=$('dml');L.textContent='Загружаю…';
+  const {data,error}=await sb.rpc('admin_dms',{pass});if(error){if(!keyErr(error))L.textContent='Не получилось загрузить';return}
+  L.textContent='';if(!data||!data.length)return chNote('Личных сообщений пока нет');
+  data.forEach(x=>row('',x.from_nick+' → '+x.to_nick,x.body+' · '+ago(x.at),()=>{}))};
 // ---------- свернуть / развернуть шапку ----------
 function setMini(on){document.body.classList.toggle('mini',on);$('hd').textContent=on?'▼':'▲';
   $('hd').setAttribute('aria-label',on?'Развернуть шапку':'Свернуть шапку');$('hd').title=on?'Развернуть шапку':'Свернуть шапку';
@@ -1299,6 +1342,7 @@ async function plLoad(more,quiet){
   $('pln').style.display=data.list.length===50?'':'none'}
 function plInfo(){const x=plWho;$('plt').textContent=x.nick;
   $('pli').textContent=(x.banned?'Забанен. ':'')+(x.online?'Сейчас в сети':'Был '+plSince(x.last_at))+' · впервые '+ago(x.first_at)+' · заходов: '+fmt(x.visits)+' · галочек: '+fmt(x.total)+(x.gold?' · золотых: '+x.gold:'');
+  $('plq2').textContent=x.muted?'Разрешить чат':'Запретить чат';if(x.muted===undefined&&sb){x.muted=false;sb.rpc('adm_mute',{p_pass:pass,p_pid:x.pid}).then(({data})=>{x.muted=!!data;if(plWho===x)$('plq2').textContent=x.muted?'Разрешить чат':'Запретить чат'},()=>{})}
   $('plo').textContent=x.banned?'Разбанить':'Забанить';$('plo').className=x.banned?'un':'';$('plo').dataset.sure='';$('plo').style.display=x.pid===PID?'none':''}
 $('plb').onclick=()=>{if(plOn())return $('plp').classList.remove('show');document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));chatOpen=false;$('plp').classList.add('show');plLoad()};
 $('plz').onclick=()=>$('plp').classList.remove('show');
