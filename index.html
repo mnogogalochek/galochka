@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-24-d">
+<meta name="site-version" content="2026-12-24-e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -736,8 +736,15 @@ async function checkVer(){
   if(location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();
     const m=t.match(/name="site-version" content="([^"]+)"/);
-    if(m&&m[1]!==MYVER)$('upd').classList.add('show')}catch(e){}
+    if(m&&m[1]!==MYVER){$('upd').classList.add('show');verNew=true}}catch(e){}
 }
+// новая версия ставится сама, когда человек ничем не занят: 8 секунд не трогает сайт и ничего не открыто
+let verNew=false,actT=Date.now();['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,()=>{actT=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{
+  if(!verNew||pendW.size||TX||SHOW||sv||fwOn)return;const busy=document.querySelector('.panel.show')||['ng','gf','lt','qp','tl'].some(x=>$(x)&&$(x).classList.contains('show'));
+  if(busy||(!document.hidden&&Date.now()-actT<8000))return;
+  try{if(Date.now()-(+sessionStorage.getItem('galochka-upd')||0)<3e5)return;sessionStorage.setItem('galochka-upd',Date.now());sessionStorage.setItem('galochka-cam',JSON.stringify([cx+vw/2/s,cy+vh/2/s,s]))}catch(e){return}
+  location.replace(location.pathname+'?v='+Date.now())},2000);
 setInterval(checkVer,60000);
 
 function clickAt(x,y){
@@ -931,11 +938,13 @@ function bubbles(list){const L=$('chl');L.textContent='';
 async function checkMail(){
   if(!sb)return;
   if(pass){const {data}=await sb.rpc('admin_threads',{pass});const n=(data||[]).reduce((a,x)=>a+(x.unread|0),0);
-    $('mlt').textContent=n?`Письма (${n})`:'Письма';$('ml').classList.toggle('new',n>0);return data||[]}
+    $('mlt').textContent=n?`Письма (${n})`:'Письма';$('ml').classList.toggle('new',n>0);
+    if((data||[]).some(x=>x.pid===PID))sb.rpc('my_msgs',{pid:PID}).then(({data:d})=>ltNew(d),()=>{});return data||[]}     // админ написал сам себе — тоже покажем
   const {data}=await sb.rpc('my_msgs',{pid:PID});const last=(data||[]).find(m=>m.from_admin);
   let seen=0;try{seen=+localStorage.getItem('galochka-seen')||0}catch(e){}
   $('ml').classList.toggle('new',!!last&&last.id>seen&&!chatOpen);
-  if(last&&last.id>seen&&!chatOpen)letter(data.filter(m=>m.from_admin&&m.id>seen).slice(0,5));return data||[]}
+  if(!chatOpen)ltNew(data);return data||[]}
+function ltNew(data){let seen=0;try{seen=+localStorage.getItem('galochka-seen')||0}catch(e){}letter((data||[]).filter(m=>m.from_admin&&m.id>seen).slice(0,5))}
 // новое письмо от админа — на весь экран, пока не нажмут «Ответить» или «Закрыть»
 let ltId=0;
 function letter(list){
@@ -944,7 +953,7 @@ function letter(list){
   $('lt').classList.add('show');$('lt').scrollTop=0;if(!$('ng').classList.contains('show')&&!$('gf').classList.contains('show'))$('lty').focus()}
 function ltRead(){try{localStorage.setItem('galochka-seen',ltId)}catch(e){}$('lt').classList.remove('show');$('ml').classList.remove('new')}
 $('ltx').onclick=ltRead;
-$('lty').onclick=()=>{ltRead();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));if(dmOpen){dmOpen=false;dmWith=null}showChat();$('chi').focus()};
+$('lty').onclick=()=>{ltRead();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));if(dmOpen){dmOpen=false;dmWith=null}if(pass)thread={pid:PID,nick:me.nick||'Я'};showChat();$('chi').focus()};
 async function showChat(){
   $('chat').classList.add('show');chatOpen=true;$('chb').style.display=pass&&thread?'':'none';
   $('chf').style.display=!pass||thread?'flex':'none';$('chn').style.display=pass?'none':'';
@@ -1632,7 +1641,8 @@ async function fwRun(){
   if(done)say(fwStop?'Салют остановлен':'Салют записан! Нажми «Таймлапс» и выбери «Моё место»')}
 $('fwb').onclick=fwRun;
 
-colors();resize();stats();connect();
+colors();resize();try{const m=JSON.parse(sessionStorage.getItem('galochka-cam')||'null');sessionStorage.removeItem('galochka-cam');if(m&&m.every(Number.isFinite)){s=m[2];clamp();cx=m[0]-vw/2/s;cy=m[1]-vh/2/s;clamp();req()}}catch(e){}   // после обновления — на то же место
+stats();connect();
 }
 </script>
 </body>
