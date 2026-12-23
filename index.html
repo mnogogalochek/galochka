@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-24-b">
+<meta name="site-version" content="2026-12-24-c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -143,6 +143,14 @@ body.txt #txp{display:flex}body.txt #zoom,body.txt #pos{display:none}#txi{font:1
 #fxc button{min-height:46px;width:46px;padding:0;font-size:20px}#fxc .rm{min-width:0;position:absolute;right:-7px;top:-7px;width:24px;height:24px;min-height:0;border-radius:50%;font-size:12px;background:#ff3d7f;color:#fff}
 .fxg{display:flex;gap:6px}.fxg button{flex:1;padding:0 4px;white-space:nowrap}.fxg button.on,#fxy{background:var(--on);color:#111}#fxn{width:100%}
 .fxs{width:42px;min-height:40px;flex:none;border-radius:8px}
+/* экран игрока */
+body.svw header,body.svw #zoom,body.svw #pos,body.svw #nyg{display:none!important}#sv{position:absolute;inset:0;z-index:4;display:none;overflow:hidden}#sv.show{display:block}
+#svb{position:absolute;left:0;right:0;top:0;z-index:1;background:#111;color:#fff;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#svt{display:grid;line-height:1.3}#svn{overflow-wrap:anywhere}#svs{font-size:14px;color:#b9c0dd}#svx{background:var(--on);color:#111}
+#svp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;max-height:104px;overflow:auto;padding:4px}#svp:empty{display:none}
+#svp i{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:var(--c);display:grid;place-items:center;font-style:normal}#svp i.on{border-color:#fff;outline:3px solid #ffd60a}
+#svf{position:absolute;border:3px solid #ffd60a;border-radius:10px;box-shadow:0 0 0 3000px rgba(5,10,45,.8);display:none}
+#svc{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ff3d7f;border:3px solid #fff;display:none}
 /* подарок */
 #gf{position:fixed;inset:0;z-index:45;display:none;background:#1630d6;color:#fff;padding:24px 18px;overflow:auto}#gf.show{display:flex}
 #gf>div{margin:auto;width:min(560px,100%);display:grid;gap:16px;text-align:center;justify-items:center}
@@ -269,6 +277,7 @@ body.mini header{padding-block:8px}
     <div id="tlh"><b id="tld">Загружаю историю…</b><span id="tln" class="soft"></span></div>
     <div id="tlx"><input id="tlr" type="range" min="0" max="0" value="0" aria-label="Кадр">
       <div class="row"><button id="tlp">Пауза</button><button id="tls" title="Скорость">1×</button><button id="tlv" title="Что показывать">Всё поле</button><button id="tlq">Закрыть</button></div></div></div>
+  <div id="sv" role="dialog" aria-label="Экран игрока"><div id="svb"><div id="svt"><b id="svn"></b><span id="svs" role="status"></span></div><button id="svx">Закрыть</button><div id="svp"></div></div><div id="svf"><i id="svc"></i></div></div>
   <div id="shb"><span id="sht"></span><button id="shg" aria-pressed="true"></button><button id="shr" aria-pressed="true"></button><button id="shn">Найти</button><button id="shx">Выключить</button></div>
   <div id="ng" role="dialog" aria-modal="true" aria-labelledby="ngh"><form id="ngf"><h2 id="ngh">Как тебя зовут?</h2><p>Напиши имя, и можно рисовать. Его увидят все, поэтому можно придумать ник.</p>
     <input id="ngn" maxlength="16" placeholder="Твоё имя" aria-label="Твоё имя" autocomplete="nickname"><p id="nge" role="alert"></p><button id="ngo">Войти</button></form></div>
@@ -280,7 +289,7 @@ body.mini header{padding-block:8px}
     <p class="soft" id="txh"></p><div class="fxg"><button id="txy">Написать</button><button id="txu">Отменить</button><button id="txx">Закрыть</button></div></div>
   <div class="panel" id="plp" role="dialog" aria-label="Игроки"><div class="phd"><button id="plk">‹ Назад</button><h2 id="plt">Игроки</h2><button id="plz" aria-label="Закрыть">✕</button></div>
     <div id="plm"><div class="row"><button data-f="online">В сети</button><button data-f="all">Все</button><button data-f="banned">Бан</button><button data-f="feed">Лента</button></div><input id="plq" placeholder="Найти по нику" aria-label="Найти по нику" autocomplete="off"></div>
-    <div id="pla"><p class="soft" id="pli"></p><div class="row"><button id="plw" class="go">Написать</button><button id="plo">Забанить</button></div><button id="plg">Показать галочки</button><button id="plh">Подарить мигающие</button></div>
+    <div id="pla"><p class="soft" id="pli"></p><div class="row"><button id="plw" class="go">Написать</button><button id="plo">Забанить</button></div><button id="plg">Показать галочки</button><button id="plh">Подарить мигающие</button><button id="plv">Смотреть экран</button></div>
     <div id="pll"></div><button id="pln">Показать ещё</button></div>
   <div class="panel" id="gap" role="dialog" aria-label="Подарить мигающие цвета"><h2 id="gah"></h2><p class="soft" id="gas" role="status"></p>
     <div class="fxl">Сколько мигающих цветов он сможет выбрать</div>
@@ -293,7 +302,7 @@ body.mini header{padding-block:8px}
   <div class="panel" id="bkp" role="dialog" aria-label="Резервные копии"><h2>Копии поля</h2><p class="soft" style="margin:0">Сохраняются сами каждый час, хранятся 48 последних.</p><button id="bknow" class="go">Сохранить сейчас</button><div id="bkl"></div><button id="bkx">Закрыть</button></div>
   <div class="panel" id="mep" role="dialog" aria-label="Мои галочки"><h2>Мои галочки</h2>
     <form id="nkf"><input id="nk" maxlength="16" placeholder="Твой ник" aria-label="Ник" autocomplete="nickname"><button>Сохранить</button></form>
-    <div id="mys" class="soft"></div><p class="soft" style="margin:0;font-size:12px">Админ сайта видит, когда ты заходишь и какие галочки ставишь.</p><h2>Рекорд дня</h2><div id="rec"></div><button id="mex">Закрыть</button></div>
+    <div id="mys" class="soft"></div><p class="soft" style="margin:0;font-size:12px">Админ сайта видит, когда ты заходишь, какие галочки ставишь, на какое место поля смотришь и какие цвета в твоей палитре.</p><h2>Рекорд дня</h2><div id="rec"></div><button id="mex">Закрыть</button></div>
   <div class="panel" id="chat" role="dialog" aria-label="Чат с админом"><div style="display:flex;gap:8px;align-items:center"><button id="chb">‹ Назад</button><h2 id="cht">Письмо админу</h2></div>
     <p class="soft" id="chn" style="margin:0">Это твой личный чат: сообщения видишь только ты и админ.</p>
     <div id="chl"></div>
@@ -882,7 +891,7 @@ async function connect(){
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   loadMe().catch(()=>{});                          // имя спрашиваем сразу, не дожидаясь поля
   const ch=sb.channel('checkboxes');CH=ch;
-  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('broadcast',{event:'gift'},()=>setTimeout(gLoad,Math.random()*1500)).on('broadcast',{event:'redraw'},p=>reRows(p.payload&&p.payload.r)).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
+  ch.on('broadcast',{event:'mail'},()=>onMail()).on('broadcast',{event:'dm'},()=>onDm()).on('broadcast',{event:'gold'},()=>loadGold()).on('broadcast',{event:'look'},()=>scAsk()).on('broadcast',{event:'gift'},()=>setTimeout(gLoad,Math.random()*1500)).on('broadcast',{event:'redraw'},p=>reRows(p.payload&&p.payload.r)).on('postgres_changes',{event:'*',schema:'public',table:'words'},p=>{liveW(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cw'},p=>{putC(p.new);changed()})
     .on('postgres_changes',{event:'*',schema:'public',table:'palette'},()=>loadPalette())
     .on('postgres_changes',{event:'*',schema:'public',table:'px'},p=>{if(p.eventType==='DELETE'){const o=p.old&&p.old.cell;if(o!=null)ovDel(o)}else if(p.new)ovPut(p.new.cell,p.new.rgb,p.new.base,p.new.fx);changed()})
@@ -894,7 +903,7 @@ async function connect(){
         try{await loadTable('words',put);changed();status('live','Общее поле: все видят изменения сразу')}catch(e){status('off','Не удалось прочитать базу — проверь шаг с SQL')}
         await cwLoad;
         pxLoad.then(ok=>{status(ok?'live':'off','Общее поле: все видят изменения сразу · '+(ok?'оттенки ✓ '+fmt(OV.size):'оттенки ✗'));if(ok)migratePx()});
-        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);qLoad();gLoad();
+        ch.track({at:Date.now()});loadPalette();loadMe();checkMail();loadGold();loadPub();checkDm();hello(true);qLoad();gLoad();scAsk();
       }else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('off','Нет связи с базой, переподключаюсь…');
     });
 }
@@ -1444,6 +1453,48 @@ $('qr').onclick=async()=>{const {error}=await sb.rpc('quest_reset',{p_pass:pass,
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('qp').classList.remove('show');qRead=''}});
 if(!still)setInterval(()=>{if(Q&&Q.spot!=null&&!document.hidden)req()},120);
 
+// ---------- экран игрока: сайт отдаёт место на поле и палитру, только пока админ смотрит ----------
+let scOn=false,scT=0,scP=null;
+cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();scP=[cx+(e.clientX-b.left)/s,cy+(e.clientY-b.top)/s,Date.now()]});
+cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();scP=[cx+(e.clientX-b.left)/s,cy+(e.clientY-b.top)/s,Date.now()]});
+function scState(){
+  const o=document.querySelector('.panel.show')||['ng','gf','qp'].map($).find(x=>x.classList.contains('show')),V=VIS(),f=v=>Math.round(v*100)/100;
+  const w={ng:'Ввод имени',gf:'Подарок',qp:'Квест'};
+  return {x:f(cx),y:f(cy),s:f(s),w:Math.round(vw),h:Math.round(vh),i:V.indexOf(sel),pip:!!pip,hid:document.hidden,o:o?String(w[o.id]||o.getAttribute('aria-label')||'окно').slice(0,40):'',
+    m:scP&&Date.now()-scP[2]<4000?[f(scP[0]),f(scP[1])]:null,p:V.slice(0,60).map(k=>[HX(k),k>=100&&CUS[k]&&CUS[k].fx?(CUS[k].fx.m==='smile'?'smile':CUS[k].fx.t):0,dn(k)])}}
+async function scAsk(){if(!sb||scOn)return;const {data,error}=await sb.rpc('scr_put',{p_pid:PID});if(!error&&data===true&&!scOn){scOn=true;scSend()}}
+async function scSend(){
+  clearTimeout(scT);let d,er;try{({data:d,error:er}=await sb.rpc('scr_put',{p_pid:PID,p_data:scState()}))}catch(e){er=e}
+  if(er||d!==true){scOn=false;return}scT=setTimeout(scSend,800)}
+// админ
+let sv=null;
+$('plv').onclick=async()=>{
+  const x=plWho;if(!x)return;if(x.pid===PID)return say('Это твой экран, он уже перед тобой');
+  if(SHOW)showOff();if(TX)txClose();$('plp').classList.remove('show');
+  sv={x,cam:[cx,cy,s],d:null,t0:Date.now(),t:0,a:0};hl=-1;$('svn').textContent='Экран: '+x.nick;$('svs').textContent='Подключаюсь…';$('svp').textContent='';$('svf').style.display='none';$('sv').classList.add('show');document.body.classList.add('svw');
+  const me=sv;svPoll(true).then(()=>{if(sv===me&&CH)CH.send({type:'broadcast',event:'look',payload:{}})});sv.a=setInterval(svStep,40)};
+async function svPoll(first){
+  const me=sv;if(!me)return;const {data,error}=await sb.rpc('adm_watch',{p_pass:pass,p_pid:me.x.pid,p_first:!!first});if(sv!==me)return;
+  if(error){svClose();if(!keyErr(error))say(/adm_watch/.test(error.message||'')?'Сначала запусти watch.sql в Supabase':'Не получилось подключиться');return}
+  if(data.data){me.d=data.data;me.late=data.age>5;svPaint()}
+  else if(Date.now()-me.t0>9000)$('svs').textContent='Не отвечает: ушёл с сайта или у него старая версия. Жду…';
+  me.t=setTimeout(svPoll,800)}
+function svPaint(){
+  const d=sv.d,P=Array.isArray(d.p)?d.p:[],q=P[d.i];
+  $('svs').textContent=sv.late?'Нет связи: наверно, ушёл с сайта':d.hid?'Свернул сайт или открыл другую вкладку':(d.o?'Открыто: '+d.o:d.pip?'Взял пипетку':'Смотрит на поле')+(q?' · выбран: '+q[2]:'');
+  const key=JSON.stringify([P,d.i]);if(sv.key!==key){sv.key=key;$('svp').textContent='';
+    P.forEach((c,k)=>{const i=document.createElement('i'),f=c[1]&&c[1]!=='smile'?fxOf(String(c[1])):null,hx=/^#[0-9a-f]{6}$/i.test(c[0])?c[0]:'#888888';
+      i.style.setProperty('--c',f?'linear-gradient(90deg,'+f.c.map((h,j,a)=>`#${h} ${j*100/a.length}% ${(j+1)*100/a.length}%`).join(',')+')':hx);i.title=String(c[2]);if(c[1]==='smile')i.innerHTML=SMF;if(k===d.i)i.className='on';$('svp').append(i)})}}
+function svStep(){                                 // плавно ведём своё поле за чужим
+  if(!sv||!sv.d)return;const d=sv.d,top=$('svb').offsetHeight,aw=vw-24,ah=vh-top-24;if(!(d.w>0&&d.h>0&&d.s>0)||aw<50||ah<50)return;
+  const k=Math.min(aw/d.w,ah/d.h,1.6),fw=d.w*k,fh=d.h*k,fx=(vw-fw)/2,fy=top+(vh-top-fh)/2,g=sv.go||(sv.go={x:d.x,y:d.y,s:d.s}),u=.25;
+  g.x+=(d.x-g.x)*u;g.y+=(d.y-g.y)*u;g.s+=(d.s-g.s)*u;s=g.s*k;cx=g.x-fx/s;cy=g.y-fy/s;
+  const F=$('svf').style;F.display='block';F.left=fx-3+'px';F.top=fy-3+'px';F.width=fw+6+'px';F.height=fh+6+'px';
+  const m=$('svc').style;if(Array.isArray(d.m)){m.display='block';m.left=(d.m[0]-g.x)*s+'px';m.top=(d.m[1]-g.y)*s+'px'}else m.display='none';req()}
+function svClose(){if(!sv)return;const v=sv;sv=null;clearInterval(v.a);clearTimeout(v.t);$('sv').classList.remove('show');document.body.classList.remove('svw');resize();[cx,cy,s]=v.cam;clamp();req();sb.rpc('adm_unwatch',{p_pass:pass,p_pid:v.x.pid}).then(()=>{},()=>{})}
+$('svx').onclick=()=>{svClose();$('plp').classList.add('show');plLoad()};
+addEventListener('keydown',e=>{if(e.key==='Escape')svClose()});
+
 // ---------- подарки от админа: мигающие цвета, игрок выбирает их сам и держит в палитре ----------
 const plur=(n,a,b,c)=>{const x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c};
 const gfTill=t=>'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
@@ -1481,7 +1532,7 @@ async function gChosen(){
   const k=GB+(+data),nm=$('fxn').value.trim().slice(0,16);if(nm){MINE.names[k]=nm;try{localStorage.setItem('galochka-mypal',JSON.stringify(MINE))}catch(e){}}
   await gLoad();gBusy=false;if(CUS[k])sel=k;palette();const n=gFree();
   if(n){gOpenMenu();say('Цвет в палитре! Можно выбрать ещё '+n)}else{fxClose();gMenu=false;fxMode();say('Готово, цвет выбран. Рисуй сколько хочешь!')}}
-setInterval(()=>{if(sb&&!document.hidden)gLoad()},12e4);
+setInterval(()=>{if(sb&&!document.hidden){gLoad();scAsk()}},12e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)gLoad()});
 // админ: подарить, забрать, закрыть слово
 let gaD=0,gaI=null;
