@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Миллион галочек</title>
-<meta name="site-version" content="2026-12-24-g">
+<meta name="site-version" content="2026-12-24-h">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vchdhlhorwjurtrrvagr.supabase.co wss://vchdhlhorwjurtrrvagr.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,7 +82,7 @@ main{flex:1;position:relative;border-top:2px solid var(--edge)}
 @media (pointer:coarse){.desk{display:none!important}}
 #who{position:absolute;z-index:3;display:none;background:#111;color:#fff;border-radius:12px;padding:10px 12px;min-width:200px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #who.show{display:grid;gap:8px}#who b{font:700 16px Manrope,sans-serif;overflow-wrap:anywhere}#who .row{display:flex;gap:6px}
-#who button{min-height:36px;font-size:14px}#who .go{background:var(--on);color:#111}
+#who button{min-height:36px;font-size:14px}#who .row{flex-wrap:wrap}#who{max-width:min(330px,calc(100% - 16px))}#whor,#whok{display:none}#who.lost{border:2px solid #ff3b4e}#who.lost #whor,#who.lost #whok{display:block}#who.lost #whow{display:none!important}#who .go{background:var(--on);color:#111}
 #dmp{flex-direction:column;align-items:stretch;width:min(440px,calc(100vw - 24px));max-height:calc(100% - 28px)}
 #dmp h2{margin:0;font:700 18px Unbounded,sans-serif;flex:1;overflow-wrap:anywhere}
 #dml{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:120px;max-height:44vh;padding:4px 2px}
@@ -348,7 +348,7 @@ body.mini header{padding-block:8px}
     <form id="chf"><textarea id="chi" maxlength="500" rows="1" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><button>Отправить</button></form>
     <button id="chx">Закрыть</button></div>
   <div id="who" role="dialog" aria-label="Кто поставил галочку"><span class="soft" id="whos">Поставил(а):</span><b id="whon"></b><span class="soft" id="whot"></span>
-    <div class="row"><button id="whop">Открыть игрока</button><button id="whow" class="go">Написать</button><button id="whox">Закрыть</button></div></div>
+    <div class="row"><button id="whor" class="go">Вернуть</button><button id="whok">Вернуть кусок</button><button id="whop">Открыть игрока</button><button id="whow" class="go">Написать</button><button id="whox">Закрыть</button></div></div>
   <div class="panel" id="dmp" role="dialog" aria-label="Чат"><div class="phd"><button id="dmback">‹ Назад</button><h2 id="dmt">Чат</h2><button id="dmx" aria-label="Закрыть">✕</button></div>
     <div class="fxg" id="dmtabs"><button data-t="all">Общий</button><button data-t="dm">Личные</button></div>
     <input id="dmq" maxlength="16" placeholder="Кому написать? Найди по имени" aria-label="Найти человека по имени" autocomplete="off">
@@ -806,7 +806,7 @@ let sb=null;const pendW=new Map(),pendC=new Map();
 const inc=(m,k)=>m.set(k,(m.get(k)||0)+1),dec=(m,k)=>{const n=m.get(k)-1;n?m.set(k,n):m.delete(k);return n};
 function setC(i,c){const k=i>>>3,sh=(i&7)*4;cols[k]=(cols[k]&~(15<<sh))|(c<<sh)}
 function toggle(i){
-  if(SHOW)return say('Сначала нажми «Выключить», потом ставь галочки');
+  if(SHOW){if(SHOW[i]===2&&showR&&!get(i))return lostCard(i,{x:(i%W+1-cx)*s,y:(Math.floor(i/W)+1-cy)*s});return say('Сначала нажми «Выключить», потом ставь галочки')}
   const w=i>>>5,k=i>>>3,mask=1<<(i&31),was=get(i),wasC=getC(i),qc=sel===QC&&!!CUS[QC],gc=sel>=GB&&!!CUS[sel];
   const gsel=sel>=100&&CUS[sel]?nearestG(CUS[sel].hex):(sel>=100?0:sel);   // что пишется в общую базу
   const wasO=ovOf(i),prevO=OV.get(i);
@@ -1019,7 +1019,8 @@ let dmWith=null,dmOpen=false,whoInfo=null;
 cv.addEventListener('contextmenu',async e=>{
   e.preventDefault();if(!fine.matches||!sb)return;
   const p=local(e),c=Math.floor(cx+p.x/s),r=Math.floor(cy+p.y/s);if(c<0||c>=W||r<0||r>=W)return;
-  const box=$('who');box.style.left=Math.min(p.x+8,vw-230)+'px';box.style.top=Math.min(p.y+8,vh-140)+'px';
+  const lost=SHOW&&lostNear(r*W+c);if(lost!=null&&lost!==false)return lostCard(lost,p);
+  $('who').classList.remove('lost');const box=$('who');box.style.left=Math.min(p.x+8,vw-230)+'px';box.style.top=Math.min(p.y+8,vh-140)+'px';
   if(!get(r*W+c)){whoInfo=null;$('whos').textContent='';$('whon').textContent='Пустая клетка';$('whot').textContent='№ '+fmt(r*W+c+1);$('whow').style.display=$('whop').style.display='none';box.classList.add('show');return}
   $('whos').textContent='Поставил(а):';$('whon').textContent='…';$('whot').textContent='';$('whow').style.display=$('whop').style.display='none';box.classList.add('show');
   const {data,error}=await sb.rpc('who',{cell:r*W+c});
@@ -1353,17 +1354,50 @@ let plqT=0;$('plq').oninput=()=>{clearTimeout(plqT);plqT=setTimeout(()=>{if(plF=
 $('plw').onclick=()=>{const x=plWho;$('plp').classList.remove('show');thread={pid:x.pid,nick:x.nick};showChat()};
 // показать галочки игрока на поле
 let shK=-1;
-function showOff(){SHOW=null;showList=[];$('shb').classList.remove('show');offDirty=true;req()}
+function showOff(){$('who').classList.remove('show');SHOW=null;showList=[];$('shb').classList.remove('show');offDirty=true;req()}
 $('plg').onclick=async()=>{const x=plWho,b=$('plg');b.disabled=true;
   const [a,d]=await Promise.all([sb.rpc('adm_cells',{p_pass:pass,p_pid:x.pid}),sb.rpc('adm_removed',{p_pass:pass,p_pid:x.pid})]);b.disabled=false;
   if(a.error){if(!keyErr(a.error))say(/adm_cells/.test(a.error.message||'')?'Сначала запусти players.sql в Supabase':'Не получилось загрузить');return}
   const put=(a.data||[]).filter(i=>get(i)),del=d.error?[]:d.data||[];
   if(!put.length&&!del.length)return say('Этот игрок ничего не ставил и не убирал');
   SHOW=new Uint8Array(N);put.forEach(i=>{SHOW[i]=1});del.forEach(i=>{SHOW[i]=2});showList=put.concat(del);shK=-1;hl=-1;showG=showR=true;
-  $('sht').textContent=x.nick;$('shg').textContent='Поставил: '+fmt(put.length);$('shr').textContent='Убрал: '+fmt(del.length);shPaint();
+  showWho=x;$('sht').textContent=x.nick;$('shg').textContent='Поставил: '+fmt(put.length);$('shr').textContent='Убрал: '+fmt(del.length);shPaint();
   $('plp').classList.remove('show');$('shb').classList.add('show');offDirty=true;fit();
   if(d.error)say(/adm_removed/.test(d.error.message||'')?'Чтобы видеть убранные, запусти removed.sql в Supabase':'Убранные не загрузились')};
 function shPaint(){$('shg').setAttribute('aria-pressed',showG);$('shr').setAttribute('aria-pressed',showR);offDirty=true;req()}
+// убранная галочка: кто убрал, что там было, вернуть её или весь кусок рядом
+let showWho=null,lostI=-1,lostL=[],lostOwn=false,lostBusy=false;
+const isLost=i=>SHOW&&SHOW[i]===2&&showR&&!get(i);
+function lostNear(i){                              // издалека клетки мелкие — берём ближайшую красную
+  if(isLost(i))return i;const q=s<4?Math.ceil(3/s):0,r0=Math.floor(i/W),c0=i%W;let b=null,bd=1e9;
+  for(let r=Math.max(0,r0-q);r<=Math.min(W-1,r0+q);r++)for(let c=Math.max(0,c0-q);c<=Math.min(W-1,c0+q);c++){const d=(r-r0)**2+(c-c0)**2;if(d<bd&&isLost(r*W+c)){bd=d;b=r*W+c}}
+  return b}
+function lostPatch(i){                             // красные рядом друг с другом (промежуток до 3 клеток)
+  const S=new Set([i]),L=[i];for(let k=0;k<L.length&&L.length<5000;k++){const r0=Math.floor(L[k]/W),c0=L[k]%W;
+    for(let r=Math.max(0,r0-3);r<=Math.min(W-1,r0+3);r++)for(let c=Math.max(0,c0-3);c<=Math.min(W-1,c0+3);c++){const j=r*W+c;if(!S.has(j)&&isLost(j)&&L.length<5000){S.add(j);L.push(j)}}}
+  return L}
+async function lostCard(i,p){
+  const box=$('who'),x=showWho;lostI=i;lostL=lostPatch(i);lostOwn=false;whoInfo=null;box.classList.add('show','lost');
+  $('whos').textContent='Убрал(а):';$('whon').textContent=x.nick;$('whot').textContent='№ '+fmt(i+1)+' · узнаю, что тут было…';$('whop').style.display='none';
+  $('whok').style.display=lostL.length>1?'':'none';$('whok').textContent='Вернуть весь кусок: '+fmt(lostL.length);
+  const put=()=>{box.style.left=Math.max(8,Math.min(p.x+8,vw-box.offsetWidth-8))+'px';box.style.top=Math.max(8,Math.min(p.y+8,vh-box.offsetHeight-8))+'px'};put();
+  const {data,error}=await sb.rpc('adm_lost',{p_pass:pass,p_pid:x.pid,p_cell:i});if(lostI!==i||!box.classList.contains('lost'))return;
+  if(error){if(!keyErr(error))$('whot').textContent=/adm_lost/.test(error.message||'')?'Сначала запусти lost.sql в Supabase':'Не удалось узнать';return put()}
+  if(!data){$('whot').textContent='Об этой клетке ничего не записано';return put()}
+  lostOwn=!!data.own;const T=$('whot'),d=document.createElement('i'),h=data.rgb!=null?'#'+data.rgb.toString(16).padStart(6,'0'):HX(data.color);
+  d.style.cssText='display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px;border:1px solid #777;background:'+h;T.textContent='';
+  T.append('№ '+fmt(i+1)+' · '+ago(data.at),document.createElement('br'),d,data.own?'Он сам её ставил и сам убрал':'Тут стояла галочка'+(data.nick?': '+data.nick+', '+ago(data.by_at):''));put()}
+async function lostBack(list,own){
+  if(lostBusy||!showWho)return;lostBusy=true;const x=showWho,b=[$('whor'),$('whok')];b.forEach(e=>e.disabled=true);let n=0,mine=0,bad=null;
+  for(let k=0;k<list.length&&!bad;k+=1000){
+    const {data,error}=await sb.rpc('adm_restore',{p_pass:pass,p_pid:x.pid,p_cells:list.slice(k,k+1000),p_own:own});if(error){bad=error;break}
+    n+=data.cells.length;mine+=data.own;if(SHOW&&showWho===x)data.cells.forEach(i=>{SHOW[i]=0})}
+  lostBusy=false;b.forEach(e=>e.disabled=false);
+  if(SHOW&&showWho===x){showList=showList.filter(i=>SHOW[i]);shK=-1;$('shr').textContent='Убрал: '+fmt(showList.filter(i=>SHOW[i]===2).length);shPaint()}
+  if(bad)return keyErr(bad)||say(/adm_restore/.test(bad.message||'')?'Сначала запусти lost.sql в Supabase':n?'Вернулось только '+fmt(n)+', попробуй ещё раз':'Не получилось вернуть');
+  $('who').classList.remove('show');say(n?'Вернул: '+fmt(n)+(mine?'. Ещё '+fmt(mine)+' он ставил сам, их не трогал':''):mine?'Тут только его собственные галочки. Их можно вернуть по одной':'Тут уже стоят галочки')}
+$('whor').onclick=()=>lostBack([lostI],true);
+$('whok').onclick=()=>lostBack(lostL,false);
 $('shg').onclick=()=>{showG=!showG;shK=-1;shPaint()};
 $('shr').onclick=()=>{showR=!showR;shK=-1;shPaint()};
 $('shx').onclick=()=>{showOff();$('plp').classList.add('show');plLoad()};
